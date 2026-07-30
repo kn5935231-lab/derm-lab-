@@ -1,0 +1,2521 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Адмін-панель — DermLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      /* ── Акцент: свіжий тіл замість типового SaaS-синього ── */
+      --blue:       #0E9B8A;
+      --blue-dark:  #0B7C6F;
+      --blue-light: #E6F6F3;
+      --blue-mid:   #9FDDD2;
+
+      /* ── Вторинний акцент (бейджі, посилання) ── */
+      --indigo:       #4C5FD5;
+      --indigo-light: #EEF0FE;
+
+      /* ── Поверхні ── */
+      --ink:        #10151F;
+      --ink-soft:   #1B2333;
+      --bg:         #F6F7F5;
+      --white:      #FFFFFF;
+      --border:     #E7E9E4;
+      --border-med: #D3D6CE;
+      --text:       #14171B;
+      --text2:      #5B6169;
+      --text3:      #9AA0A6;
+      --red:        #DC2626;
+      --red-bg:     #FEF2F2;
+      --green:      #15803D;
+      --green-bg:   #F0FDF4;
+      --green-brd:  #BBF7D0;
+      --amber:      #B45309;
+      --amber-bg:   #FFFBEB;
+      --f-sans:     'DM Sans', system-ui, sans-serif;
+      --f-serif:    'DM Serif Display', Georgia, serif;
+      --r:          10px;
+      --r-lg:       16px;
+      --r-sm:       7px;
+      --r-xl:       20px;
+      --shadow-xs:  0 1px 2px rgba(16,21,31,.05);
+      --shadow-sm:  0 1px 3px rgba(16,21,31,.07), 0 1px 2px rgba(16,21,31,.04);
+      --shadow-md:  0 10px 28px rgba(16,21,31,.10);
+      --shadow-lg:  0 28px 64px rgba(16,21,31,.20);
+    }
+    body {
+      font-family: var(--f-sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ══ LAYOUT ══════════════════════════════════════════════ */
+    .layout { display: flex; min-height: 100vh; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 224px;
+      background: linear-gradient(180deg, var(--ink) 0%, var(--ink-soft) 100%);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 100;
+    }
+    .sidebar__logo {
+      padding: 22px 20px 18px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+    }
+    .logo-mark {
+      width: 30px; height: 30px;
+      background: var(--blue);
+      color: #fff;
+      font-family: var(--f-serif);
+      font-size: 17px; font-weight: 400;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 9px;
+      box-shadow: 0 4px 10px rgba(14,155,138,.35);
+      overflow: hidden;
+    }
+    .logo-mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .logo-name { font-size: 15.5px; font-weight: 600; color: #fff; letter-spacing: .2px; }
+    .sidebar__badge {
+      font-size: 9px; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase;
+      background: rgba(159,221,210,.16); color: var(--blue-mid);
+      padding: 2px 6px; border-radius: 4px;
+      margin-left: 4px;
+    }
+
+    .sidebar__nav { flex: 1; padding: 14px 12px; display: flex; flex-direction: column; gap: 2px; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: rgba(255,255,255,.5);
+      cursor: pointer;
+      border-radius: var(--r-sm);
+      transition: color .16s, background .16s;
+      user-select: none;
+    }
+    .nav-item svg { flex-shrink: 0; opacity: .7; }
+    .nav-item:hover { color: rgba(255,255,255,.92); background: rgba(255,255,255,.05); }
+    .nav-item.active {
+      color: #fff;
+      background: rgba(14,155,138,.22);
+    }
+    .nav-item.active svg { opacity: 1; color: var(--blue-mid); }
+    .nav-item__badge {
+      margin-left: auto;
+      min-width: 18px; height: 18px;
+      background: var(--red);
+      color: #fff;
+      font-size: 10px; font-weight: 700;
+      border-radius: 99px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+    }
+    .nav-item__badge.visible { display: flex; }
+
+    .sidebar__bottom {
+      padding: 16px 20px;
+      border-top: 1px solid rgba(255,255,255,.07);
+    }
+    .sidebar__user {
+      font-size: 12px; color: rgba(255,255,255,.38);
+      margin-bottom: 10px;
+      word-break: break-all;
+    }
+    .btn-logout-sidebar {
+      width: 100%;
+      padding: 9px 14px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: var(--r);
+      color: rgba(255,255,255,.7);
+      font-family: var(--f-sans);
+      font-size: 13px;
+      cursor: pointer;
+      transition: background .16s;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .btn-logout-sidebar:hover { background: rgba(255,255,255,.12); }
+
+    /* ── Main ── */
+    .main {
+      margin-left: 224px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-xs);
+      padding: 0 32px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      gap: 12px;
+    }
+    .topbar__left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .topbar__title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -.2px;
+    }
+    .topbar__sub {
+      font-size: 12px;
+      color: var(--text3);
+      margin-left: 8px;
+    }
+
+    /* ── Мобільне меню (гамбургер) ── */
+    .menu-toggle {
+      display: none;
+      width: 38px; height: 38px;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      background: var(--white);
+      border: 1px solid var(--border-med);
+      border-radius: var(--r-sm);
+      color: var(--text);
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+    .menu-toggle:hover { background: var(--bg); border-color: var(--blue-mid); }
+
+    /* ── Затемнення позаду sidebar на мобільному ── */
+    .sidebar-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(10,14,22,.5);
+      backdrop-filter: blur(1px);
+      z-index: 99;
+    }
+    .sidebar-overlay.visible { display: block; }
+
+    .page-content { padding: 30px 32px; flex: 1; }
+
+    /* ══ ВКЛАДКИ ══════════════════════════════════════════════ */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ══ КАРТКИ МЕТРИК ════════════════════════════════════════ */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+    .metric-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 20px 22px;
+      transition: box-shadow .18s ease, transform .18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--blue);
+      opacity: .55;
+    }
+    .metric-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+    .metric-card:nth-child(2)::before { background: var(--indigo); }
+    .metric-card:nth-child(4)::before { background: var(--green); }
+    .metric-card__label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--text3);
+      margin-bottom: 10px;
+    }
+    .metric-card__value {
+      font-size: 27px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -.6px;
+    }
+    .metric-card__delta {
+      font-size: 12px;
+      color: var(--green);
+      margin-top: 4px;
+    }
+
+    /* ══ СЕКЦІЯ ПАНЕЛІ ════════════════════════════════════════ */
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .panel-header__left { display: flex; align-items: center; gap: 12px; }
+    .panel-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -.2px;
+    }
+    .panel-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--blue-dark);
+      background: var(--blue-light);
+      border: 1px solid transparent;
+      padding: 2px 9px;
+      border-radius: 99px;
+    }
+
+    /* ══ КНОПКИ ═══════════════════════════════════════════════ */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--f-sans); font-size: 13px; font-weight: 500;
+      padding: 8px 16px; border-radius: var(--r-sm);
+      border: 1px solid transparent;
+      cursor: pointer; white-space: nowrap;
+      transition: background .16s, color .16s, border-color .16s, box-shadow .16s, transform .16s;
+    }
+    .btn--primary { background: var(--blue); color: #fff; border-color: var(--blue); box-shadow: 0 1px 2px rgba(14,155,138,.25); }
+    .btn--primary:hover { background: var(--blue-dark); border-color: var(--blue-dark); box-shadow: 0 4px 10px rgba(14,155,138,.3); transform: translateY(-1px); }
+    .btn--ghost { background: var(--white); color: var(--text2); border-color: var(--border-med); }
+    .btn--ghost:hover { background: var(--bg); color: var(--text); border-color: var(--text3); }
+    .btn--danger { background: var(--red-bg); color: var(--red); border-color: #FECACA; }
+    .btn--danger:hover { background: var(--red); color: #fff; border-color: var(--red); }
+    .btn--sm { padding: 5px 11px; font-size: 12px; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+    /* ══ ТАБЛИЦЯ ══════════════════════════════════════════════ */
+    .table-wrap {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .data-table th {
+      background: #FAFBFC;
+      text-align: left;
+      padding: 11px 16px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .7px;
+      color: var(--text3);
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table td {
+      padding: 13px 16px;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: #FAFBFC; }
+
+    /* ── Рядок "Додати підкатегорію" ── */
+    .cat-add-sub-row td {
+      padding: 6px 16px 6px 40px;
+      background: #FCFCFD;
+    }
+    .btn-add-sub {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: transparent;
+      border: 1.5px dashed var(--border-med);
+      border-radius: 7px;
+      color: var(--text3);
+      font-family: var(--f-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color .15s, border-color .15s, background .15s;
+    }
+    .btn-add-sub:hover {
+      color: var(--blue);
+      border-color: var(--blue-mid);
+      background: var(--blue-light);
+    }
+    .cat-parent-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text2);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 12px;
+    }
+
+    /* ══ БЕЙДЖІ ═══════════════════════════════════════════════ */
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge--new        { background: var(--indigo-light); color: var(--indigo); }
+    .badge--processing { background: var(--amber-bg); color: var(--amber); }
+    .badge--shipped    { background: var(--blue-light); color: var(--blue-dark); }
+    .badge--delivered  { background: var(--green-bg); color: var(--green); }
+    .badge--cancelled  { background: var(--red-bg); color: #B91C1C; }
+    .badge--active     { background: var(--green-bg); color: var(--green); }
+    .badge--draft      { background: #F4F4F5; color: #52525B; }
+
+    /* ══ ФОРМА ТОВАРУ ══════════════════════════════════════════ */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(10,14,22,.5);
+      backdrop-filter: blur(2px);
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--white);
+      border-radius: var(--r-xl);
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal__head {
+      padding: 22px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .modal__title { font-size: 17px; font-weight: 600; letter-spacing: -.2px; }
+    .modal__close {
+      width: 32px; height: 32px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text2);
+      transition: background .15s;
+    }
+    .modal__close:hover { background: var(--bg); }
+    .modal__body { padding: 0 24px 24px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .f-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+    .f-label {
+      font-size: 12px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .4px;
+      color: var(--text2);
+    }
+    .f-input, .f-select, .f-textarea {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      font-family: var(--f-sans);
+      font-size: 13.5px;
+      color: var(--text);
+      background: var(--bg);
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .f-textarea { resize: vertical; min-height: 80px; }
+    .f-input:focus, .f-select:focus, .f-textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(14,155,138,.14);
+      background: var(--white);
+    }
+    .modal__footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    /* ══ ЧАТ ═════════════════════════════════════════════════= */
+    .chat-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 0;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      height: calc(100vh - 200px);
+      min-height: 480px;
+    }
+
+    /* Список сесій */
+    .chat-sessions {
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-sessions__head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px; font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .sessions-list {
+      flex: 1;
+      overflow-y: auto;
+    }
+    .session-item {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      border-left: 3px solid transparent;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+    .session-item:hover { background: var(--bg); }
+    .session-item.active { background: var(--blue-light); border-left-color: var(--blue); }
+    .session-item__id {
+      font-size: 12px; font-weight: 600;
+      color: var(--text);
+      margin-bottom: 3px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .session-item__preview {
+      font-size: 12px;
+      color: var(--text3);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .session-item__meta {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .session-item__time { font-size: 11px; color: var(--text3); }
+    .session-item__unread {
+      min-width: 16px; height: 16px;
+      background: var(--red); color: #fff;
+      font-size: 10px; font-weight: 700;
+      border-radius: 99px;
+      display: none;
+      align-items: center; justify-content: center;
+      padding: 0 4px;
+    }
+    .session-item__unread.visible { display: flex; }
+    .sessions-empty {
+      padding: 40px 16px;
+      text-align: center;
+      color: var(--text3);
+      font-size: 13px;
+    }
+
+    /* Панель розмови */
+    .chat-convo {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-convo__head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: #FAFBFC;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .chat-convo__name { font-size: 13px; font-weight: 600; }
+    .chat-convo__sid { font-size: 11.5px; color: var(--text3); }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg);
+    }
+    .chat-messages::-webkit-scrollbar { width: 4px; }
+    .chat-messages::-webkit-scrollbar-thumb { background: var(--border-med); border-radius: 4px; }
+    .chat-placeholder {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text3);
+      font-size: 14px;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .c-msg {
+      max-width: 75%;
+      padding: 9px 13px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+    .c-msg--user {
+      align-self: flex-start;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .c-msg--admin {
+      align-self: flex-end;
+      background: var(--blue);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .c-msg__time {
+      font-size: 10.5px; opacity: .6;
+      margin-top: 3px;
+    }
+    .c-msg--user .c-msg__time { text-align: left; }
+    .c-msg--admin .c-msg__time { text-align: right; }
+
+    .chat-reply {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--white);
+      display: flex; gap: 8px;
+      align-items: flex-end;
+    }
+    .chat-reply textarea {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      font-family: var(--f-sans);
+      font-size: 13.5px;
+      resize: none;
+      min-height: 38px;
+      max-height: 120px;
+      outline: none;
+      background: var(--bg);
+      color: var(--text);
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .chat-reply textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(14,155,138,.14);
+      background: var(--white);
+    }
+    .chat-reply__btn {
+      height: 38px; width: 38px;
+      background: var(--blue); color: #fff;
+      border: none; border-radius: var(--r);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .15s;
+      flex-shrink: 0;
+    }
+    .chat-reply__btn:hover { background: var(--blue-dark); }
+    .chat-reply__btn:disabled { background: var(--border-med); cursor: not-allowed; }
+
+    /* ══ EMPTY / LOADER стани ════════════════════════════════= */
+    .state-empty {
+      padding: 56px 24px;
+      text-align: center;
+      color: var(--text3);
+    }
+    .state-empty p { font-size: 14px; margin-top: 8px; }
+    .state-loader-row {
+      padding: 20px; text-align: center;
+      color: var(--text3); font-size: 13px;
+    }
+
+    /* ══ TOAST ══════════════════════════════════════════════= */
+    .adm-toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--text); color: #fff;
+      padding: 11px 18px; border-radius: 8px;
+      font-size: 13.5px; font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,.2);
+      z-index: 9999; opacity: 0;
+      transition: opacity .22s ease;
+      pointer-events: none;
+    }
+    .adm-toast.success { background: var(--green); }
+    .adm-toast.error   { background: var(--red); }
+
+    /* ══ ПОШУК ══════════════════════════════════════════════= */
+    .search-row {
+      display: flex; gap: 10px; align-items: center;
+    }
+    .search-box {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      font-family: var(--f-sans);
+      font-size: 13px;
+      outline: none;
+      background: var(--bg);
+      color: var(--text);
+      width: 220px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .search-box:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(14,155,138,.14);
+    }
+
+    /* ══ АДАПТИВ ══════════════════════════════════════════════ */
+    @media (max-width: 900px) {
+      .metrics-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      /* ── Sidebar стає off-canvas панеллю, що виїжджає збоку ── */
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform .22s ease;
+        z-index: 200;
+        width: 248px;
+        box-shadow: var(--shadow-lg);
+      }
+      .sidebar.mobile-open { transform: translateX(0); }
+
+      .main { margin-left: 0; }
+
+      .menu-toggle { display: flex; }
+
+      .topbar { padding: 0 16px; }
+      .page-content { padding: 18px 16px; }
+
+      .metrics-row { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .metric-card { padding: 16px 16px; }
+      .metric-card__value { font-size: 22px; }
+
+      .panel-header { align-items: stretch; }
+      .search-row { flex-wrap: wrap; width: 100%; }
+      .search-box { width: 100%; flex: 1; min-width: 140px; }
+
+      /* Таблиці — горизонтальний скрол замість поламаного лейауту */
+      .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .data-table { min-width: 640px; }
+
+      /* Тач-таргети для кнопок дій у таблицях */
+      .data-table .btn--sm {
+        min-height: 36px;
+        padding: 7px 12px;
+      }
+      .data-table td div[style*="display:flex"] { flex-wrap: nowrap; }
+
+      /* Модалки на всю ширину */
+      .modal-overlay { padding: 0; align-items: flex-end; }
+      .modal {
+        max-width: 100%;
+        width: 100%;
+        border-radius: 16px 16px 0 0;
+        max-height: 92vh;
+      }
+      .modal__body { padding: 0 16px 16px; }
+      .modal__head { padding: 16px 16px 0; }
+      .modal__footer { padding: 12px 16px; }
+      .form-row { grid-template-columns: 1fr; gap: 0; }
+
+      /* Кнопка "Додати підкатегорію" — не обрізається */
+      .btn-add-sub { min-height: 36px; }
+
+      /* ── Чат: одна колонка з перемиканням список ↔ переписка ── */
+      .chat-layout {
+        grid-template-columns: 1fr;
+        height: calc(100vh - 160px);
+      }
+      .chat-sessions {
+        border-right: none;
+        display: flex;
+      }
+      .chat-convo { display: none; }
+
+      .chat-layout.convo-open .chat-sessions { display: none; }
+      .chat-layout.convo-open .chat-convo { display: flex; }
+
+      .chat-convo__back {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px; height: 30px;
+        border: 1px solid var(--border-med);
+        border-radius: var(--r);
+        background: var(--white);
+        color: var(--text);
+        cursor: pointer;
+        margin-right: 8px;
+        flex-shrink: 0;
+      }
+    }
+
+    @media (min-width: 769px) {
+      .chat-convo__back { display: none; }
+    }
+
+    @media (max-width: 480px) {
+      .metrics-row { grid-template-columns: 1fr; }
+      .panel-title { font-size: 15px; }
+      .btn--sm { min-height: 34px; }
+      .data-table { min-width: 560px; }
+    }
+    /* ── Аватар (avatar.js) ── */
+    .dl-avatar {
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 50%; overflow: hidden; flex-shrink: 0;
+      color: #fff; font-weight: 600; line-height: 1; user-select: none;
+    }
+    .dl-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .dl-avatar--sm { width: 28px; height: 28px; font-size: 11px; }
+    .dl-avatar--md { width: 40px; height: 40px; font-size: 15px; }
+    .dl-avatar--lg { width: 64px; height: 64px; font-size: 24px; }
+  </style>
+</head>
+<body>
+
+<!-- ══ AUTH-GUARD: перевіряємо до рендеру ══════════════════════ -->
+<div id="auth-guard" style="display:none; align-items:center; justify-content:center; min-height:100vh; font-family:'DM Sans',sans-serif; background:#F6F7F5; color:#14171B; flex-direction:column; gap:16px;">
+  <div style="font-size:48px;">🔒</div>
+  <p style="font-size:18px; font-weight:600;">Доступ заборонено</p>
+  <p style="color:#9BA3AF; font-size:14px;">Ця сторінка доступна лише для адміністратора.</p>
+  <a href="index.html" style="margin-top:8px; padding:10px 24px; background:#0E9B8A; color:#fff; border-radius:8px; text-decoration:none; font-weight:500; font-size:14px;">На головну</a>
+</div>
+
+<div id="app" style="display:none;">
+<div class="layout">
+
+  <!-- ── Затемнення для мобільного меню ── -->
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__logo">
+      <span class="logo-mark"><img src="logo.png" alt="DermLab" /></span>
+      <span class="logo-name">DermLab</span>
+      <span class="sidebar__badge">ADM</span>
+    </div>
+    <nav class="sidebar__nav">
+      <div class="nav-item active" data-tab="dashboard">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Дашборд
+      </div>
+      <div class="nav-item" data-tab="orders">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+        Замовлення
+        <span class="nav-item__badge" id="orders-badge"></span>
+      </div>
+      <div class="nav-item" data-tab="products">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        Товари
+      </div>
+      <div class="nav-item" data-tab="categories">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h7v7H3z"/><path d="M14 3h7v7h-7z"/><path d="M14 14h7v7h-7z"/><path d="M3 14h7v7H3z"/></svg>
+        Категорії
+      </div>
+      <div class="nav-item" data-tab="chat">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Чат підтримки
+        <span class="nav-item__badge" id="chat-badge"></span>
+      </div>
+      <div class="nav-item" data-tab="reviews">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Відгуки
+        <span class="nav-item__badge" id="reviews-badge"></span>
+      </div>
+      <div class="nav-item" data-tab="ingredients">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.58 16.5h12.85"/></svg>
+        Інгредієнти
+      </div>
+    </nav>
+    <div class="sidebar__bottom">
+      <div class="sidebar__user" id="admin-user-block" style="display:flex;align-items:center;gap:10px;">
+        <span id="admin-avatar"></span>
+        <span id="admin-email-disp">—</span>
+      </div>
+      <button class="btn-logout-sidebar" id="logout-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Вийти
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar__left">
+        <button class="menu-toggle" id="menu-toggle-btn" aria-label="Меню" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <span>
+          <span class="topbar__title" id="topbar-title">Дашборд</span>
+          <span class="topbar__sub" id="topbar-sub"></span>
+        </span>
+      </div>
+      <a href="index.html" style="font-size:13px;color:#9BA3AF;text-decoration:none;display:flex;align-items:center;gap:5px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        Сайт
+      </a>
+    </div>
+
+    <div class="page-content">
+
+      <!-- ════════ ДАШБОРД ════════ -->
+      <div class="tab-panel active" id="tab-dashboard">
+        <div class="metrics-row" id="metrics-row">
+          <div class="metric-card">
+            <div class="metric-card__label">Замовлень всього</div>
+            <div class="metric-card__value" id="m-orders">—</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-card__label">Нових замовлень</div>
+            <div class="metric-card__value" id="m-new" style="color:#1D4ED8">—</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-card__label">Товарів</div>
+            <div class="metric-card__value" id="m-products">—</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-card__label">Виручка (всього)</div>
+            <div class="metric-card__value" id="m-revenue">—</div>
+          </div>
+        </div>
+
+        <!-- Останні замовлення -->
+        <div class="panel-header">
+          <div class="panel-header__left">
+            <span class="panel-title">Останні замовлення</span>
+          </div>
+          <button class="btn btn--ghost btn--sm" onclick="switchTab('orders')">Всі замовлення →</button>
+        </div>
+        <div class="table-wrap" id="dash-orders-wrap">
+          <div class="state-loader-row">Завантаження…</div>
+        </div>
+      </div>
+
+      <!-- ════════ ЗАМОВЛЕННЯ ════════ -->
+      <div class="tab-panel" id="tab-orders">
+        <div class="panel-header">
+          <div class="panel-header__left">
+            <span class="panel-title">Замовлення</span>
+            <span class="panel-count" id="orders-count">0</span>
+          </div>
+          <div class="search-row">
+            <input class="search-box" id="orders-search" placeholder="Пошук за ID, email…" type="text" />
+            <select class="search-box" id="orders-status-filter" style="width:160px;">
+              <option value="">Усі статуси</option>
+              <option value="Новий">Новий</option>
+              <option value="В обробці">В обробці</option>
+              <option value="Відправлено">Відправлено</option>
+              <option value="Доставлено">Доставлено</option>
+              <option value="Скасовано">Скасовано</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap" id="orders-table-wrap">
+          <div class="state-loader-row">Завантаження…</div>
+        </div>
+      </div>
+
+      <!-- ════════ ТОВАРИ ════════ -->
+      <div class="tab-panel" id="tab-products">
+        <div class="panel-header">
+          <div class="panel-header__left">
+            <span class="panel-title">Товари</span>
+            <span class="panel-count" id="products-count">0</span>
+          </div>
+          <div class="search-row">
+            <input class="search-box" id="products-search" placeholder="Пошук товарів…" type="text" />
+            <button class="btn btn--primary btn--sm" id="add-product-btn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Додати товар
+            </button>
+          </div>
+        </div>
+        <div class="table-wrap" id="products-table-wrap">
+          <div class="state-loader-row">Завантаження…</div>
+        </div>
+      </div>
+
+      <!-- ════════ КАТЕГОРІЇ ════════ -->
+      <div class="tab-panel" id="tab-categories">
+        <div class="panel-header">
+          <div class="panel-header__left">
+            <span class="panel-title">Категорії</span>
+            <span class="panel-count" id="categories-count">0</span>
+          </div>
+          <div class="search-row">
+            <button class="btn btn--primary btn--sm" id="add-category-btn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Додати категорію
+            </button>
+          </div>
+        </div>
+        <div class="table-wrap" id="categories-table-wrap">
+          <div class="state-loader-row">Завантаження…</div>
+        </div>
+      </div>
+
+      <!-- ════════ ЧАТ ════════ -->
+      <div class="tab-panel" id="tab-chat">
+        <div class="panel-header" style="margin-bottom:16px;">
+          <div class="panel-header__left">
+            <span class="panel-title">Чат підтримки</span>
+            <span class="panel-count" id="chat-sessions-count">0 сесій</span>
+          </div>
+          <button class="btn btn--ghost btn--sm" id="refresh-chat-btn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Оновити
+          </button>
+        </div>
+        <div class="chat-layout">
+          <div class="chat-sessions">
+            <div class="chat-sessions__head">
+              Звернення
+              <span class="panel-count" id="sessions-badge-count"></span>
+            </div>
+            <div class="sessions-list" id="sessions-list">
+              <div class="sessions-empty">Завантаження…</div>
+            </div>
+          </div>
+          <div class="chat-convo" id="chat-convo">
+            <div class="chat-placeholder">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#D0D4DA" stroke-width="1.4"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <p>Оберіть звернення зліва</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════ ВІДГУКИ ════════ -->
+      <div class="tab-panel" id="tab-reviews">
+        <div class="panel-header">
+          <div class="panel-header__left">
+            <span class="panel-title">Відгуки покупців</span>
+            <span class="panel-count" id="reviews-count">0</span>
+          </div>
+          <div class="search-row">
+            <input class="search-box" id="reviews-search" placeholder="Пошук за товаром, автором, текстом…" type="text" />
+            <select class="search-box" id="reviews-rating-filter" style="width:150px;">
+              <option value="">Всі оцінки</option>
+              <option value="5">5 зірок</option>
+              <option value="4">4 зірки</option>
+              <option value="3">3 зірки</option>
+              <option value="2">2 зірки</option>
+              <option value="1">1 зірка</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap" id="reviews-table-wrap">
+          <div class="state-loader-row">Завантаження…</div>
+        </div>
+      </div>
+
+      <!-- ════════ ІНГРЕДІЄНТИ ════════ -->
+      <div class="tab-panel" id="tab-ingredients">
+        <div class="panel-header">
+          <div class="panel-header__left">
+            <span class="panel-title">Інгредієнти (секція "Наш підхід")</span>
+            <span class="panel-count" id="ingredients-count">0</span>
+          </div>
+          <button class="btn btn--primary btn--sm" id="add-ingredient-btn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Додати інгредієнт
+          </button>
+        </div>
+        <div class="table-wrap" id="ingredients-table-wrap">
+          <div class="state-loader-row">Завантаження…</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════ МОДАЛКА ТОВАРУ ════════ -->
+<div class="modal-overlay" id="product-modal">
+  <div class="modal">
+    <div class="modal__head">
+      <span class="modal__title" id="modal-title">Додати товар</span>
+      <button class="modal__close" id="modal-close">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal__body">
+      <input type="hidden" id="p-id" />
+      <div class="f-field">
+        <label class="f-label">Назва товару *</label>
+        <input class="f-input" id="p-title" placeholder="Зволожувальний крем SPF 30" />
+      </div>
+      <div class="f-field">
+        <label class="f-label">Артикул (SKU)</label>
+        <input class="f-input" id="p-sku" placeholder="Наприклад: CRV-SPF30-50" />
+      </div>
+      <div class="form-row">
+        <div class="f-field">
+          <label class="f-label">Ціна (₴) *</label>
+          <input class="f-input" id="p-price" type="number" placeholder="349" min="0" />
+        </div>
+        <div class="f-field">
+          <label class="f-label">Знижка (%)</label>
+          <input class="f-input" id="p-discount" type="number" placeholder="0" min="0" max="99" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="f-field">
+          <label class="f-label">Бренд</label>
+          <input class="f-input" id="p-brand" placeholder="CeraVe" />
+        </div>
+        <div class="f-field">
+          <label class="f-label">Категорія</label>
+          <select class="f-select" id="p-category">
+            <option value="">— оберіть —</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="f-field">
+          <label class="f-label">Об'єм (мл)</label>
+          <input class="f-input" id="p-volume" type="number" placeholder="50" min="0" />
+        </div>
+        <div class="f-field">
+          <label class="f-label">Статус</label>
+          <select class="f-select" id="p-status">
+            <option value="active">Активний</option>
+            <option value="draft">Чернетка</option>
+          </select>
+        </div>
+      </div>
+      <div class="f-field">
+        <label class="f-label" style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input type="checkbox" id="p-in-stock" style="width:16px;height:16px;cursor:pointer;" checked />
+          Товар в наявності
+        </label>
+      </div>
+      <div class="f-field">
+        <label class="f-label">Зображення товару</label>
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div id="p-image-preview" style="width:64px;height:64px;border-radius:10px;border:1px solid var(--border-med);background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">
+            <span id="p-image-preview-empty" style="font-size:10px;color:var(--text3);text-align:center;line-height:1.3;padding:4px;">Без фото</span>
+            <img id="p-image-preview-img" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;" />
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <label for="p-image-file" class="btn btn--ghost btn--sm" style="cursor:pointer;display:inline-flex;width:fit-content;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Завантажити фото
+            </label>
+            <input type="file" id="p-image-file" accept="image/*" style="display:none;" />
+            <span id="p-image-upload-status" style="font-size:11.5px;color:var(--text3);"></span>
+          </div>
+        </div>
+        <input type="hidden" id="p-image" />
+      </div>
+      <div class="f-field">
+        <label class="f-label">Опис</label>
+        <textarea class="f-textarea" id="p-desc" placeholder="Короткий опис товару…"></textarea>
+      </div>
+    </div>
+    <div class="modal__footer">
+      <button class="btn btn--ghost" id="modal-cancel">Скасувати</button>
+      <button class="btn btn--primary" id="modal-save">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        Зберегти
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ МОДАЛКА КАТЕГОРІЇ ════════ -->
+<div class="modal-overlay" id="category-modal">
+  <div class="modal">
+    <div class="modal__head">
+      <span class="modal__title" id="cat-modal-title">Додати категорію</span>
+      <button class="modal__close" id="cat-modal-close">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal__body">
+      <input type="hidden" id="c-id" />
+      <div class="f-field">
+        <label class="f-label">Назва категорії *</label>
+        <input class="f-input" id="c-name" placeholder="Очищення шкіри" />
+      </div>
+      <div class="f-field">
+        <label class="f-label">
+          Slug (використовується у товарах та посиланнях) *
+        </label>
+        <input class="f-input" id="c-slug" placeholder="cleansing" />
+      </div>
+      <div class="f-field">
+        <label class="f-label">Батьківська категорія</label>
+        <select class="f-select" id="c-parent">
+          <option value="">— немає (це головна категорія) —</option>
+        </select>
+      </div>
+      <div class="f-field">
+        <label class="f-label">Порядок сортування</label>
+        <input class="f-input" id="c-order" type="number" placeholder="0" min="0" />
+      </div>
+    </div>
+    <div class="modal__footer">
+      <button class="btn btn--ghost" id="cat-modal-cancel">Скасувати</button>
+      <button class="btn btn--primary" id="cat-modal-save">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        Зберегти
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ МОДАЛКА ІНГРЕДІЄНТА ════════ -->
+<div class="modal-overlay" id="ingredient-modal">
+  <div class="modal">
+    <div class="modal__head">
+      <span class="modal__title" id="ingr-modal-title">Додати інгредієнт</span>
+      <button class="modal__close" id="ingr-modal-close">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal__body">
+      <input type="hidden" id="ingr-id" />
+      <div class="f-field">
+        <label class="f-label">Позначення на картці *</label>
+        <input class="f-input" id="ingr-symbol" placeholder="HA, Cx3, B5…" maxlength="6" />
+      </div>
+      <div class="f-field">
+        <label class="f-label">Назва інгредієнта *</label>
+        <input class="f-input" id="ingr-name" placeholder="Гіалуронова кислота" />
+      </div>
+      <div class="f-field">
+        <label class="f-label">Опис</label>
+        <textarea class="f-textarea" id="ingr-desc" placeholder="Короткий опис дії інгредієнта…"></textarea>
+      </div>
+      <div class="f-field">
+        <label class="f-label">Порядок сортування</label>
+        <input class="f-input" id="ingr-order" type="number" placeholder="0" min="0" />
+      </div>
+    </div>
+    <div class="modal__footer">
+      <button class="btn btn--ghost" id="ingr-modal-cancel">Скасувати</button>
+      <button class="btn btn--primary" id="ingr-modal-save">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        Зберегти
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ СКРИПТИ ════════ -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="avatar.js"></script>
+<script>
+// ─────────────────────────────────────────────────────────────
+//  admin.js  (inline)
+// ─────────────────────────────────────────────────────────────
+const ADMIN_EMAIL = 'kn5935231@gmail.com';
+
+/* ══ AUTH GUARD ══════════════════════════════════════════════ */
+(async () => {
+  const { data: { user } } = await db.auth.getUser();
+  if (!user || user.email !== ADMIN_EMAIL) {
+    document.getElementById('auth-guard').style.display = 'flex';
+    return;
+  }
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('admin-email-disp').textContent = user.email;
+  loadAdminAvatar(user);
+  adminInit();
+})();
+
+async function loadAdminAvatar(user) {
+  try {
+    const { data: p } = await db
+      .from('profiles')
+      .select('full_name, avatar_url')
+      .eq('id', user.id)
+      .maybeSingle();
+    const profile = {
+      email: user.email,
+      full_name: p?.full_name || '',
+      avatar_url: p?.avatar_url || null,
+    };
+    document.getElementById('admin-avatar').innerHTML = avatarHTML(profile, 'sm');
+  } catch (e) {
+    console.error('[DermLab Admin] Помилка завантаження аватара:', e.message);
+  }
+}
+
+document.getElementById('logout-btn').addEventListener('click', async () => {
+  await db.auth.signOut();
+  window.location.href = 'login.html';
+});
+
+/* ══ НАВІГАЦІЯ ════════════════════════════════════════════════ */
+const TAB_TITLES = {
+  dashboard: 'Дашборд',
+  orders:    'Замовлення',
+  products:  'Товари',
+  categories:'Категорії',
+  chat:      'Чат підтримки',
+  reviews:   'Відгуки покупців',
+  ingredients: 'Інгредієнти',
+};
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelector(`.nav-item[data-tab="${name}"]`).classList.add('active');
+  document.getElementById('topbar-title').textContent = TAB_TITLES[name] || name;
+}
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    const tab = item.dataset.tab;
+    switchTab(tab);
+    if (tab === 'orders')   loadOrders();
+    if (tab === 'products') loadProducts();
+    if (tab === 'categories') loadCategories();
+    if (tab === 'chat')     loadChatSessions();
+    if (tab === 'reviews')  loadReviews();
+    if (tab === 'ingredients') loadIngredientsAdmin();
+    closeMobileSidebar();
+  });
+});
+
+/* ══ МОБІЛЬНЕ МЕНЮ (бургер) ══════════════════════════════════ */
+const sidebarEl  = document.getElementById('sidebar');
+const overlayEl  = document.getElementById('sidebar-overlay');
+
+function openMobileSidebar() {
+  sidebarEl.classList.add('mobile-open');
+  overlayEl.classList.add('visible');
+}
+function closeMobileSidebar() {
+  sidebarEl.classList.remove('mobile-open');
+  overlayEl.classList.remove('visible');
+}
+document.getElementById('menu-toggle-btn')?.addEventListener('click', () => {
+  sidebarEl.classList.contains('mobile-open') ? closeMobileSidebar() : openMobileSidebar();
+});
+overlayEl?.addEventListener('click', closeMobileSidebar);
+
+/* ══ TOAST ════════════════════════════════════════════════════ */
+function toast(msg, type = 'default') {
+  const t = document.createElement('div');
+  t.className = 'adm-toast ' + type;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  requestAnimationFrame(() => { t.style.opacity = '1'; });
+  setTimeout(() => {
+    t.style.opacity = '0';
+    setTimeout(() => t.remove(), 300);
+  }, 2800);
+}
+
+/* ══ FORMATTERS ════════════════════════════════════════════════ */
+function fmtPrice(n) { return Number(n || 0).toLocaleString('uk-UA') + ' ₴'; }
+function fmtDate(s) {
+  return new Date(s).toLocaleDateString('uk-UA', { day:'2-digit', month:'short', year:'numeric' });
+}
+function escHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+const STATUS_CLASS = {
+  'Новий':       'badge--new',
+  'В обробці':   'badge--processing',
+  'Відправлено': 'badge--shipped',
+  'Доставлено':  'badge--delivered',
+  'Скасовано':   'badge--cancelled',
+};
+
+/* ══ ДАШБОРД ══════════════════════════════════════════════════ */
+async function loadDashboard() {
+  const [{ data: orders }, { data: products }] = await Promise.all([
+    db.from('orders').select('id, status, total_price, created_at, customer_email').order('created_at', { ascending: false }),
+    db.from('products').select('id', { count: 'exact' }),
+  ]);
+
+  const allOrders  = orders || [];
+  const newOrders  = allOrders.filter(o => o.status === 'Новий');
+  const revenue    = allOrders.reduce((s, o) => s + Number(o.total_price || 0), 0);
+
+  document.getElementById('m-orders').textContent   = allOrders.length;
+  document.getElementById('m-new').textContent      = newOrders.length;
+  document.getElementById('m-products').textContent = products?.length || 0;
+  document.getElementById('m-revenue').textContent  = fmtPrice(revenue);
+
+  // Бейдж у навігації
+  if (newOrders.length > 0) {
+    const b = document.getElementById('orders-badge');
+    b.textContent = newOrders.length > 9 ? '9+' : newOrders.length;
+    b.classList.add('visible');
+  }
+
+  // Останні 5 замовлень
+  const recent = allOrders.slice(0, 5);
+  renderOrdersTable(recent, 'dash-orders-wrap', false);
+}
+
+/* ══ ЗАМОВЛЕННЯ ═══════════════════════════════════════════════ */
+let allOrders = [];
+
+async function loadOrders() {
+  const wrap = document.getElementById('orders-table-wrap');
+  wrap.innerHTML = '<div class="state-loader-row">Завантаження…</div>';
+
+  const { data, error } = await db
+    .from('orders')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) { wrap.innerHTML = `<div class="state-loader-row" style="color:red">${error.message}</div>`; return; }
+  allOrders = data || [];
+  applyOrderFilters();
+}
+
+function applyOrderFilters() {
+  const q      = (document.getElementById('orders-search')?.value || '').toLowerCase();
+  const status = document.getElementById('orders-status-filter')?.value || '';
+
+  const filtered = allOrders.filter(o => {
+    const matchQ = !q ||
+      String(o.id).includes(q) ||
+      (o.customer_email || '').toLowerCase().includes(q) ||
+      (o.customer_name  || '').toLowerCase().includes(q);
+    const matchS = !status || o.status === status;
+    return matchQ && matchS;
+  });
+
+  document.getElementById('orders-count').textContent = filtered.length;
+  renderOrdersTable(filtered, 'orders-table-wrap', true);
+}
+
+document.getElementById('orders-search')?.addEventListener('input', applyOrderFilters);
+document.getElementById('orders-status-filter')?.addEventListener('change', applyOrderFilters);
+
+function renderOrdersTable(orders, wrapperId, showActions) {
+  const wrap = document.getElementById(wrapperId);
+  if (!orders.length) {
+    wrap.innerHTML = '<div class="state-empty"><p>Замовлень не знайдено</p></div>';
+    return;
+  }
+
+  const rows = orders.map(o => {
+    const cls = STATUS_CLASS[o.status] || 'badge--draft';
+    const actionsCell = showActions ? `
+      <td>
+        <select class="search-box" data-id="${o.id}" onchange="changeOrderStatus(this)" style="width:140px;padding:5px 10px;font-size:12px;">
+          ${['Новий','В обробці','Відправлено','Доставлено','Скасовано'].map(s =>
+            `<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`
+          ).join('')}
+        </select>
+      </td>` : '';
+
+    const deleteCell = showActions ? `
+      <td>
+        <button type="button" class="btn btn--ghost btn--sm" style="color:var(--red);border-color:#FCA5A5;" onclick="deleteOrder('${o.id}')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+          Видалити
+        </button>
+      </td>` : '';
+
+    return `<tr>
+      <td style="font-weight:600;font-size:12px;color:#9BA3AF">#${o.id}</td>
+      <td>${fmtDate(o.created_at)}</td>
+      <td>
+        <span style="display:flex;align-items:center;gap:8px;">
+          ${avatarHTML({ email: o.customer_email, full_name: o.customer_name }, 'sm')}
+          ${escHtml(o.customer_name || o.customer_email || '—')}
+        </span>
+      </td>
+      <td>${escHtml(o.customer_phone || '—')}</td>
+      <td><span class="badge ${cls}">${o.status || '—'}</span></td>
+      <td style="font-weight:600">${fmtPrice(o.total_price)}</td>
+      ${actionsCell}
+      ${deleteCell}
+    </tr>`;
+  }).join('');
+
+  const actionsTh = showActions ? '<th>Статус</th>' : '';
+  const deleteTh  = showActions ? '<th></th>' : '';
+  wrap.innerHTML = `
+    <table class="data-table">
+      <thead><tr>
+        <th>#ID</th><th>Дата</th><th>Клієнт</th><th>Телефон</th><th>Статус</th><th>Сума</th>${actionsTh}${deleteTh}
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+async function deleteOrder(id) {
+  if (!confirm(`Видалити замовлення #${id}? Цю дію не можна скасувати.`)) return;
+
+  const { data, error } = await db.from('orders').delete().eq('id', id).select();
+  if (error) { toast('Помилка: ' + error.message, 'error'); return; }
+
+  // Якщо RLS блокує видалення без явної помилки — data буде порожнім масивом
+  if (!data || data.length === 0) {
+    toast('Не вдалося видалити: немає прав (перевірте RLS policy для DELETE на orders)', 'error');
+    return;
+  }
+
+  toast(`Замовлення #${id} видалено`, 'success');
+
+  allOrders = allOrders.filter(o => String(o.id) !== String(id));
+  applyOrderFilters();
+  loadDashboard();
+}
+
+async function changeOrderStatus(select) {
+  const id     = select.dataset.id;
+  const status = select.value;
+
+  const { error } = await db.from('orders').update({ status }).eq('id', id);
+  if (error) { toast('Помилка: ' + error.message, 'error'); return; }
+  toast(`Статус #${id} → ${status}`, 'success');
+
+  // Оновлюємо локально
+  const order = allOrders.find(o => String(o.id) === String(id));
+  if (order) order.status = status;
+}
+
+/* ══ ТОВАРИ ═══════════════════════════════════════════════════ */
+let allProducts = [];
+
+async function loadProducts() {
+  const wrap = document.getElementById('products-table-wrap');
+  wrap.innerHTML = '<div class="state-loader-row">Завантаження…</div>';
+
+  const { data, error } = await db
+    .from('products')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) { wrap.innerHTML = `<div class="state-loader-row" style="color:red">${error.message}</div>`; return; }
+  allProducts = data || [];
+  applyProductFilters();
+}
+
+function applyProductFilters() {
+  const q = (document.getElementById('products-search')?.value || '').toLowerCase();
+  const filtered = allProducts.filter(p =>
+    !q ||
+    (p.title  || '').toLowerCase().includes(q) ||
+    (p.sku    || '').toLowerCase().includes(q) ||
+    (p.brand  || '').toLowerCase().includes(q) ||
+    (p.category || '').toLowerCase().includes(q)
+  );
+  document.getElementById('products-count').textContent = filtered.length;
+  renderProductsTable(filtered);
+}
+
+document.getElementById('products-search')?.addEventListener('input', applyProductFilters);
+
+function renderProductsTable(products) {
+  const wrap = document.getElementById('products-table-wrap');
+  if (!products.length) {
+    wrap.innerHTML = '<div class="state-empty"><p>Товарів не знайдено</p></div>';
+    return;
+  }
+
+  // CAT_LABELS заповнюється динамічно з таблиці categories (loadCategories)
+
+  const rows = products.map(p => `
+    <tr>
+      <td>
+        ${p.image_url
+          ? `<img src="${escHtml(p.image_url)}" style="width:40px;height:40px;object-fit:cover;border-radius:6px;vertical-align:middle;">`
+          : `<div style="width:40px;height:40px;background:#F8F9FB;border:1px solid #E8EAED;border-radius:6px;display:inline-block;"></div>`
+        }
+      </td>
+      <td><span style="font-weight:500">${escHtml(p.title)}</span></td>
+      <td>${escHtml(p.sku || '—')}</td>
+      <td>${escHtml(p.brand || '—')}</td>
+      <td>${escHtml(CAT_LABELS[p.category] || p.category || '—')}</td>
+      <td style="font-weight:600">${fmtPrice(p.price)}</td>
+      <td>${p.discount ? `<span style="color:#DC2626;font-weight:600">-${p.discount}%</span>` : '—'}</td>
+      <td><span class="badge ${p.status === 'active' ? 'badge--active' : 'badge--draft'}">${p.status === 'active' ? 'Активний' : 'Чернетка'}</span></td>
+      <td><span class="badge ${p.in_stock !== false ? 'badge--active' : 'badge--draft'}" style="${p.in_stock === false ? 'background:#FEE2E2;color:#DC2626;' : ''}">${p.in_stock !== false ? 'В наявності' : 'Немає в наявності'}</span></td>
+      <td>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn--ghost btn--sm" data-action="edit-product" data-id="${p.id}">Ред.</button>
+          <button type="button" class="btn btn--danger btn--sm" data-action="delete-product" data-id="${p.id}">Вид.</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+
+  wrap.innerHTML = `
+    <table class="data-table">
+      <thead><tr>
+        <th></th><th>Назва</th><th>Бренд</th><th>Категорія</th><th>Ціна</th><th>Знижка</th><th>Статус</th><th>Наявність</th><th>Дії</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+/* ── Делегований обробник кліків по таблиці товарів ──────────
+   Дані (назва, JSON товару) більше не вставляються в onclick,
+   тому апострофи/лапки у назвах товарів не ламають кнопки. ── */
+document.getElementById('products-table-wrap')?.addEventListener('click', e => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  const product = allProducts.find(p => String(p.id) === String(id));
+  if (!product) return;
+
+  if (btn.dataset.action === 'edit-product')   openEditProduct(product);
+  if (btn.dataset.action === 'delete-product') deleteProduct(product.id, product.title);
+});
+
+/* ── Модалка товару ─────────────────────────────────────────── */
+const modal = document.getElementById('product-modal');
+
+function openAddProduct() {
+  document.getElementById('modal-title').textContent = 'Додати товар';
+  document.getElementById('p-id').value      = '';
+  document.getElementById('p-title').value   = '';
+  document.getElementById('p-sku').value     = '';
+  document.getElementById('p-price').value   = '';
+  document.getElementById('p-discount').value= '';
+  document.getElementById('p-brand').value   = '';
+  document.getElementById('p-category').value= '';
+  document.getElementById('p-volume').value  = '';
+  document.getElementById('p-status').value  = 'active';
+  document.getElementById('p-in-stock').checked = true;
+  document.getElementById('p-image').value   = '';
+  showProductImagePreview('');
+  document.getElementById('p-image-upload-status').textContent = '';
+  document.getElementById('p-desc').value    = '';
+  modal.classList.add('open');
+}
+
+function openEditProduct(p) {
+  document.getElementById('modal-title').textContent = 'Редагувати товар';
+  document.getElementById('p-id').value      = p.id;
+  document.getElementById('p-title').value   = p.title || '';
+  document.getElementById('p-sku').value     = p.sku || '';
+  document.getElementById('p-price').value   = p.price || '';
+  document.getElementById('p-discount').value= p.discount || '';
+  document.getElementById('p-brand').value   = p.brand || '';
+  document.getElementById('p-category').value= p.category || '';
+  document.getElementById('p-volume').value  = p.volume || '';
+  document.getElementById('p-status').value  = p.status || 'active';
+  document.getElementById('p-in-stock').checked = p.in_stock !== false;
+  document.getElementById('p-image').value   = p.image_url || '';
+  showProductImagePreview(p.image_url || '');
+  document.getElementById('p-image-upload-status').textContent = '';
+  document.getElementById('p-desc').value    = p.description || '';
+  modal.classList.add('open');
+}
+
+function closeModal() { modal.classList.remove('open'); }
+document.getElementById('modal-close').addEventListener('click', closeModal);
+document.getElementById('modal-cancel').addEventListener('click', closeModal);
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+document.getElementById('add-product-btn').addEventListener('click', openAddProduct);
+
+/* ── Завантаження зображення товару у Supabase Storage ─────────
+   Потрібен публічний bucket "products" (Storage → New bucket).  */
+const PRODUCT_IMAGE_BUCKET = 'products';
+
+function showProductImagePreview(url) {
+  const img   = document.getElementById('p-image-preview-img');
+  const empty = document.getElementById('p-image-preview-empty');
+  if (url) {
+    img.src = url;
+    img.style.display = '';
+    empty.style.display = 'none';
+  } else {
+    img.removeAttribute('src');
+    img.style.display = 'none';
+    empty.style.display = '';
+  }
+}
+
+document.getElementById('p-image-file')?.addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const statusEl = document.getElementById('p-image-upload-status');
+  const MAX_SIZE = 5 * 1024 * 1024; // 5 МБ
+
+  if (!file.type.startsWith('image/')) {
+    toast('Можна завантажувати лише зображення', 'error');
+    e.target.value = '';
+    return;
+  }
+  if (file.size > MAX_SIZE) {
+    toast('Файл завеликий (максимум 5 МБ)', 'error');
+    e.target.value = '';
+    return;
+  }
+
+  statusEl.textContent = 'Завантаження…';
+
+  try {
+    const ext      = (file.name.split('.').pop() || 'jpg').toLowerCase();
+    const filePath = `product_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+    const { error: uploadError } = await db.storage
+      .from(PRODUCT_IMAGE_BUCKET)
+      .upload(filePath, file, { upsert: true, cacheControl: '3600' });
+
+    if (uploadError) throw uploadError;
+
+    const { data: pub } = db.storage.from(PRODUCT_IMAGE_BUCKET).getPublicUrl(filePath);
+    const publicUrl = `${pub.publicUrl}?t=${Date.now()}`;
+
+    document.getElementById('p-image').value = publicUrl;
+    showProductImagePreview(publicUrl);
+    statusEl.textContent = 'Завантажено ✓';
+
+  } catch (err) {
+    console.error('[DermLab Admin] Помилка завантаження фото:', err.message);
+    statusEl.textContent = '';
+    toast('Помилка завантаження: ' + err.message, 'error');
+  } finally {
+    e.target.value = ''; // дозволяє повторно вибрати той самий файл
+  }
+});
+
+document.getElementById('modal-save').addEventListener('click', async () => {
+  const title = document.getElementById('p-title').value.trim();
+  const price  = parseFloat(document.getElementById('p-price').value);
+
+  if (!title) { toast('Введіть назву товару', 'error'); return; }
+  if (!price || isNaN(price)) { toast('Введіть коректну ціну', 'error'); return; }
+
+  const payload = {
+    title,
+    sku:         document.getElementById('p-sku').value.trim() || null,
+    price,
+    discount:    parseInt(document.getElementById('p-discount').value) || null,
+    brand:       document.getElementById('p-brand').value.trim() || null,
+    category:    document.getElementById('p-category').value || null,
+    volume:      parseInt(document.getElementById('p-volume').value) || null,
+    status:      document.getElementById('p-status').value,
+    in_stock:    document.getElementById('p-in-stock').checked,
+    image_url:   document.getElementById('p-image').value.trim() || null,
+    description: document.getElementById('p-desc').value.trim() || null,
+  };
+
+  const id = document.getElementById('p-id').value;
+  const saveBtn = document.getElementById('modal-save');
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'Збереження…';
+
+  try {
+    if (id) {
+      const { error } = await db.from('products').update(payload).eq('id', id);
+      if (error) throw error;
+      toast('Товар оновлено', 'success');
+    } else {
+      const { error } = await db.from('products').insert([payload]);
+      if (error) throw error;
+      toast('Товар додано', 'success');
+    }
+    closeModal();
+    loadProducts();
+  } catch (err) {
+    toast('Помилка: ' + err.message, 'error');
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Зберегти';
+  }
+});
+
+async function deleteProduct(id, title) {
+  if (!confirm(`Видалити «${title}»? Цю дію не можна скасувати.`)) return;
+  const { error } = await db.from('products').delete().eq('id', id);
+  if (error) { toast('Помилка: ' + error.message, 'error'); return; }
+  toast(`«${title}» видалено`, 'success');
+  loadProducts();
+}
+
+/* ══ КАТЕГОРІЇ ═══════════════════════════════════════════════ */
+let allCategories = [];
+let CAT_LABELS = {};
+
+async function loadCategories() {
+  const wrap = document.getElementById('categories-table-wrap');
+  if (wrap) wrap.innerHTML = '<div class="state-loader-row">Завантаження…</div>';
+
+  const { data, error } = await db
+    .from('categories')
+    .select('*')
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: true });
+
+  if (error) {
+    if (wrap) wrap.innerHTML = `<div class="state-loader-row" style="color:red">${error.message}</div>`;
+    return;
+  }
+
+  allCategories = data || [];
+  CAT_LABELS = {};
+  allCategories.forEach(c => { CAT_LABELS[c.slug] = c.name; });
+
+  populateCategorySelect();
+  populateParentCategorySelect();
+  renderCategoriesTable();
+}
+
+/* Заповнює select "Батьківська категорія" — тільки головними категоріями (без вкладеності на 2+ рівні) */
+function populateParentCategorySelect(excludeId) {
+  const select = document.getElementById('c-parent');
+  if (!select) return;
+  const current = select.value;
+  const roots = allCategories.filter(c => !c.parent_id && String(c.id) !== String(excludeId));
+  select.innerHTML = '<option value="">— немає (це головна категорія) —</option>' +
+    roots.map(c => `<option value="${escHtml(c.id)}">${escHtml(c.name)}</option>`).join('');
+  select.value = current;
+}
+
+function populateCategorySelect() {
+  const select = document.getElementById('p-category');
+  if (!select) return;
+  const current = select.value;
+  select.innerHTML = '<option value="">— оберіть —</option>' +
+    categoryTreeOptions().map(c => `<option value="${escHtml(c.slug)}">${escHtml(c.label)}</option>`).join('');
+  select.value = current;
+}
+
+/* Будує плаский список категорій у порядку "батько → діти", з відступом для дочірніх */
+function categoryTreeOptions(excludeId) {
+  const roots = allCategories.filter(c => !c.parent_id && String(c.id) !== String(excludeId));
+  const list = [];
+  roots.forEach(root => {
+    list.push({ id: root.id, slug: root.slug, label: root.name });
+    allCategories
+      .filter(c => String(c.parent_id) === String(root.id) && String(c.id) !== String(excludeId))
+      .forEach(child => list.push({ id: child.id, slug: child.slug, label: '— ' + child.name }));
+  });
+  return list;
+}
+
+function renderCategoriesTable() {
+  const wrap = document.getElementById('categories-table-wrap');
+  const countEl = document.getElementById('categories-count');
+  if (countEl) countEl.textContent = allCategories.length;
+  if (!wrap) return;
+
+  if (!allCategories.length) {
+    wrap.innerHTML = '<div class="state-empty"><p>Категорій ще немає</p></div>';
+    return;
+  }
+
+  const roots = allCategories.filter(c => !c.parent_id);
+  // Категорії-сироти (parent_id вказує на видалену категорію)
+  const orphans = allCategories.filter(c => c.parent_id && !allCategories.some(p => String(p.id) === String(c.parent_id)));
+
+  const categoryRow = (c, isChild) => {
+    const parent = isChild ? allCategories.find(p => String(p.id) === String(c.parent_id)) : null;
+    return `
+    <tr>
+      <td style="font-weight:500">
+        ${isChild ? `<span style="color:#B0B4BB;margin-right:6px;">↳</span>` : ''}${escHtml(c.name)}
+      </td>
+      <td><code style="font-size:12.5px;color:#5C6370;background:#F8F9FB;padding:2px 6px;border-radius:4px;">${escHtml(c.slug)}</code></td>
+      <td>${parent ? escHtml(parent.name) : '<span style="color:#B0B4BB">— головна —</span>'}</td>
+      <td>${c.sort_order ?? 0}</td>
+      <td>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn--ghost btn--sm" data-action="edit-category" data-id="${c.id}">Ред.</button>
+          <button type="button" class="btn btn--danger btn--sm" data-action="delete-category" data-id="${c.id}">Вид.</button>
+        </div>
+      </td>
+    </tr>`;
+  };
+
+  // Рядок з кнопкою "+" — додати підкатегорію саме до цієї головної категорії
+  const addSubRow = (root) => `
+    <tr class="cat-add-sub-row">
+      <td colspan="5">
+        <button type="button" class="btn-add-sub" data-action="add-subcategory" data-id="${root.id}">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Додати підкатегорію до «${escHtml(root.name)}»
+        </button>
+      </td>
+    </tr>`;
+
+  let rows = '';
+  roots.forEach(root => {
+    rows += categoryRow(root, false);
+    allCategories
+      .filter(c => String(c.parent_id) === String(root.id))
+      .forEach(child => { rows += categoryRow(child, true); });
+    rows += addSubRow(root);
+  });
+  orphans.forEach(c => { rows += categoryRow(c, true); });
+
+  wrap.innerHTML = `
+    <table class="data-table">
+      <thead><tr><th>Назва</th><th>Slug</th><th>Батьківська</th><th>Порядок</th><th>Дії</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+/* ── Делегований обробник кліків по таблиці категорій ─────────
+   Аналогічно товарам: жодні дані не потрапляють у onclick,
+   тому апострофи/лапки в назвах категорій (напр. «бар'єр»)
+   більше не ламають кнопки Ред./Вид./+ Додати підкатегорію. ── */
+document.getElementById('categories-table-wrap')?.addEventListener('click', e => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const id = btn.dataset.id;
+
+  if (btn.dataset.action === 'add-subcategory') {
+    openAddCategory(id);
+    return;
+  }
+
+  const category = allCategories.find(c => String(c.id) === String(id));
+  if (!category) return;
+
+  if (btn.dataset.action === 'edit-category')   openEditCategory(category);
+  if (btn.dataset.action === 'delete-category') deleteCategory(category.id, category.name);
+});
+
+/* ── Slug helper: автогенерація з назви (можна редагувати вручну) ── */
+function slugify(str) {
+  const map = { а:'a',б:'b',в:'v',г:'h',ґ:'g',д:'d',е:'e',є:'ie',ж:'zh',з:'z',и:'y',і:'i',ї:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'shch',ь:'',ю:'iu',я:'ia' };
+  return String(str)
+    .toLowerCase()
+    .split('')
+    .map(ch => map[ch] !== undefined ? map[ch] : ch)
+    .join('')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+const categoryModal = document.getElementById('category-modal');
+
+function openAddCategory(parentId) {
+  const parent = parentId ? allCategories.find(c => String(c.id) === String(parentId)) : null;
+
+  document.getElementById('cat-modal-title').textContent =
+    parent ? `Додати підкатегорію до «${parent.name}»` : 'Додати категорію';
+  document.getElementById('c-id').value    = '';
+  document.getElementById('c-name').value  = '';
+  document.getElementById('c-slug').value  = '';
+  document.getElementById('c-order').value = allCategories.length;
+  slugTouched = false;
+
+  populateParentCategorySelect();
+  document.getElementById('c-parent').value = parent ? parent.id : '';
+
+  categoryModal.classList.add('open');
+  setTimeout(() => document.getElementById('c-name').focus(), 50);
+}
+
+function openEditCategory(c) {
+  document.getElementById('cat-modal-title').textContent = 'Редагувати категорію';
+  document.getElementById('c-id').value    = c.id;
+  document.getElementById('c-name').value  = c.name || '';
+  document.getElementById('c-slug').value  = c.slug || '';
+  document.getElementById('c-order').value = c.sort_order ?? 0;
+  // Категорія не може бути батьком сама собі — виключаємо себе зі списку
+  populateParentCategorySelect(c.id);
+  document.getElementById('c-parent').value = c.parent_id || '';
+  categoryModal.classList.add('open');
+}
+
+function closeCategoryModal() { categoryModal.classList.remove('open'); }
+document.getElementById('cat-modal-close').addEventListener('click', closeCategoryModal);
+document.getElementById('cat-modal-cancel').addEventListener('click', closeCategoryModal);
+categoryModal.addEventListener('click', e => { if (e.target === categoryModal) closeCategoryModal(); });
+document.getElementById('add-category-btn').addEventListener('click', () => openAddCategory());
+
+// Автопідстановка slug при введенні назви (тільки якщо slug ще не редагували вручну)
+let slugTouched = false;
+document.getElementById('c-slug').addEventListener('input', () => { slugTouched = true; });
+document.getElementById('c-name').addEventListener('input', e => {
+  if (!slugTouched && !document.getElementById('c-id').value) {
+    document.getElementById('c-slug').value = slugify(e.target.value);
+  }
+});
+
+document.getElementById('cat-modal-save').addEventListener('click', async () => {
+  const name = document.getElementById('c-name').value.trim();
+  let   slug = document.getElementById('c-slug').value.trim();
+  slug = slugify(slug || name);
+
+  if (!name) { toast('Введіть назву категорії', 'error'); return; }
+  if (!slug) { toast('Введіть коректний slug', 'error'); return; }
+
+  const id = document.getElementById('c-id').value;
+
+  // Перевірка на дублікат slug (окрім себе при редагуванні)
+  const dup = allCategories.find(c => c.slug === slug && String(c.id) !== String(id));
+  if (dup) { toast('Категорія з таким slug вже існує', 'error'); return; }
+
+  const payload = {
+    name,
+    slug,
+    parent_id:  document.getElementById('c-parent').value || null,
+    sort_order: parseInt(document.getElementById('c-order').value) || 0,
+  };
+
+  const saveBtn = document.getElementById('cat-modal-save');
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'Збереження…';
+
+  try {
+    if (id) {
+      const { error } = await db.from('categories').update(payload).eq('id', id);
+      if (error) throw error;
+      toast('Категорію оновлено', 'success');
+    } else {
+      const { error } = await db.from('categories').insert([payload]);
+      if (error) throw error;
+      toast('Категорію додано', 'success');
+    }
+    closeCategoryModal();
+    loadCategories();
+  } catch (err) {
+    toast('Помилка: ' + err.message, 'error');
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Зберегти';
+  }
+});
+
+async function deleteCategory(id, name) {
+  if (!confirm(`Видалити категорію «${name}»? Товари з цією категорією не видаляться, але втратять прив'язку до неї.`)) return;
+  const { error } = await db.from('categories').delete().eq('id', id);
+  if (error) { toast('Помилка: ' + error.message, 'error'); return; }
+  toast(`Категорію «${name}» видалено`, 'success');
+  loadCategories();
+}
+
+/* ══ ЧАТ — АДМІН ═════════════════════════════════════════════ */
+let chatSessions   = [];
+let activeSession  = null;
+let chatRealtime   = null;
+
+async function loadChatSessions() {
+  const list = document.getElementById('sessions-list');
+  list.innerHTML = '<div class="sessions-empty">Завантаження…</div>';
+
+  // Беремо всі повідомлення, групуємо по session_id
+  const { data, error } = await db
+    .from('chat_messages')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) { list.innerHTML = `<div class="sessions-empty" style="color:red">${error.message}</div>`; return; }
+
+  if (!data || data.length === 0) {
+    list.innerHTML = '<div class="sessions-empty">Звернень поки немає</div>';
+    document.getElementById('chat-sessions-count').textContent = '0 сесій';
+    return;
+  }
+
+  // Групуємо по session_id, беремо останнє повідомлення
+  const sessionMap = new Map();
+  data.forEach(msg => {
+    if (!sessionMap.has(msg.session_id)) {
+      sessionMap.set(msg.session_id, { session_id: msg.session_id, lastMsg: msg, unread: 0 });
+    }
+    if (msg.sender === 'user' && !msg.is_read) {
+      sessionMap.get(msg.session_id).unread++;
+    }
+  });
+
+  chatSessions = Array.from(sessionMap.values());
+  const totalUnread = chatSessions.reduce((s, c) => s + c.unread, 0);
+
+  document.getElementById('chat-sessions-count').textContent = `${chatSessions.length} сесій`;
+  document.getElementById('sessions-badge-count').textContent = totalUnread > 0 ? `${totalUnread} нових` : '';
+
+  // Бейдж у навігації
+  const navBadge = document.getElementById('chat-badge');
+  if (totalUnread > 0) {
+    navBadge.textContent = totalUnread > 9 ? '9+' : totalUnread;
+    navBadge.classList.add('visible');
+  } else {
+    navBadge.classList.remove('visible');
+  }
+
+  list.innerHTML = '';
+  chatSessions.forEach(session => {
+    const div = document.createElement('div');
+    div.className = 'session-item' + (activeSession === session.session_id ? ' active' : '');
+
+    const shortId = session.session_id.length > 20
+      ? session.session_id.slice(0, 8) + '…'
+      : session.session_id;
+    const preview = session.lastMsg.message.length > 40
+      ? session.lastMsg.message.slice(0, 40) + '…'
+      : session.lastMsg.message;
+    const time = new Date(session.lastMsg.created_at).toLocaleTimeString('uk-UA', { hour:'2-digit', minute:'2-digit' });
+
+    div.innerHTML = `
+      <div class="session-item__meta">
+        <span class="session-item__id">Сесія: ${shortId}</span>
+        <span class="session-item__time">${time}</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+        <span class="session-item__preview">${escHtml(preview)}</span>
+        <span class="session-item__unread ${session.unread > 0 ? 'visible' : ''}">${session.unread || ''}</span>
+      </div>
+    `;
+    div.addEventListener('click', () => openChatSession(session.session_id));
+    list.appendChild(div);
+  });
+
+  // Підписуємося на нові повідомлення
+  subscribeChatUpdates();
+}
+
+async function openChatSession(sessionId) {
+  activeSession = sessionId;
+
+  // Оновлюємо активний стан
+  document.querySelectorAll('.session-item').forEach(el => el.classList.remove('active'));
+  event?.currentTarget?.classList?.add('active');
+
+  // На мобільному — перемикаємось зі списку сесій на вікно переписки
+  document.querySelector('.chat-layout')?.classList.add('convo-open');
+
+  const convo = document.getElementById('chat-convo');
+  convo.innerHTML = `
+    <div class="chat-convo__head">
+      <div style="display:flex;align-items:center;">
+        <button type="button" class="chat-convo__back" id="chat-back-btn" aria-label="Назад до списку">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div>
+          <div class="chat-convo__name">Звернення</div>
+          <div class="chat-convo__sid">${sessionId}</div>
+        </div>
+      </div>
+      <button type="button" class="btn btn--ghost btn--sm" id="mark-read-btn">Позначити прочитаним</button>
+    </div>
+    <div class="chat-messages" id="admin-chat-msgs">
+      <div style="text-align:center;color:#9BA3AF;font-size:13px;padding:20px;">Завантаження…</div>
+    </div>
+    <div class="chat-reply">
+      <textarea id="admin-reply-input" placeholder="Напишіть відповідь…" rows="1"></textarea>
+      <button class="chat-reply__btn" id="admin-reply-btn" disabled>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="22" y1="2" x2="11" y2="13"/>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </div>`;
+
+  document.getElementById('chat-back-btn')?.addEventListener('click', () => {
+    document.querySelector('.chat-layout')?.classList.remove('convo-open');
+  });
+  document.getElementById('mark-read-btn')?.addEventListener('click', () => markAllRead(sessionId));
+
+  const replyInput = document.getElementById('admin-reply-input');
+  const replyBtn   = document.getElementById('admin-reply-btn');
+
+  replyInput.addEventListener('input', () => {
+    replyBtn.disabled = replyInput.value.trim().length === 0;
+  });
+  replyInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (!replyBtn.disabled) sendAdminReply(sessionId);
+    }
+  });
+  replyBtn.addEventListener('click', () => sendAdminReply(sessionId));
+
+  // Завантажуємо повідомлення
+  await loadSessionMessages(sessionId);
+  markAllRead(sessionId);
+}
+
+async function loadSessionMessages(sessionId) {
+  const { data, error } = await db
+    .from('chat_messages')
+    .select('*')
+    .eq('session_id', sessionId)
+    .order('created_at', { ascending: true });
+
+  const msgs = document.getElementById('admin-chat-msgs');
+  if (!msgs) return;
+
+  if (error || !data || data.length === 0) {
+    msgs.innerHTML = '<div style="text-align:center;color:#9BA3AF;font-size:13px;padding:20px;">Повідомлень немає</div>';
+    return;
+  }
+
+  msgs.innerHTML = '';
+  data.forEach(m => {
+    const div = document.createElement('div');
+    div.className = `c-msg c-msg--${m.sender}`;
+    div.dataset.id = m.id;
+    const time = new Date(m.created_at).toLocaleTimeString('uk-UA', { hour:'2-digit', minute:'2-digit' });
+    div.innerHTML = `<div>${escHtml(m.message)}</div><div class="c-msg__time">${time}</div>`;
+    msgs.appendChild(div);
+  });
+
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+async function sendAdminReply(sessionId) {
+  const input = document.getElementById('admin-reply-input');
+  const text  = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  document.getElementById('admin-reply-btn').disabled = true;
+
+  const { error } = await db.from('chat_messages').insert([{
+    session_id: sessionId,
+    user_id:    null,
+    sender:     'admin',
+    message:    text,
+    is_read:    false,
+  }]);
+
+  if (error) {
+    toast('Помилка: ' + error.message, 'error');
+    input.value = text;
+    return;
+  }
+  // Realtime підхопить і відобразить
+}
+
+async function markAllRead(sessionId) {
+  await db.from('chat_messages')
+    .update({ is_read: true })
+    .eq('session_id', sessionId)
+    .eq('sender', 'user')
+    .eq('is_read', false);
+}
+
+function subscribeChatUpdates() {
+  if (chatRealtime) chatRealtime.unsubscribe();
+
+  chatRealtime = db
+    .channel('admin_chat_all')
+    .on('postgres_changes', {
+      event: 'INSERT',
+      schema: 'public',
+      table: 'chat_messages',
+    }, payload => {
+      const msg = payload.new;
+
+      // Якщо відкрита ця сесія — додаємо повідомлення
+      if (msg.session_id === activeSession) {
+        const msgs = document.getElementById('admin-chat-msgs');
+        if (msgs) {
+          // Не дублюємо
+          if (msgs.querySelector(`[data-id="${msg.id}"]`)) return;
+          const div = document.createElement('div');
+          div.className = `c-msg c-msg--${msg.sender}`;
+          div.dataset.id = msg.id;
+          const time = new Date(msg.created_at).toLocaleTimeString('uk-UA', { hour:'2-digit', minute:'2-digit' });
+          div.innerHTML = `<div>${escHtml(msg.message)}</div><div class="c-msg__time">${time}</div>`;
+          msgs.appendChild(div);
+          msgs.scrollTop = msgs.scrollHeight;
+          if (msg.sender === 'user') markAllRead(msg.session_id);
+        }
+      } else {
+        // Нове звернення від іншого — оновлюємо список
+        loadChatSessions();
+      }
+    })
+    .subscribe();
+}
+
+document.getElementById('refresh-chat-btn')?.addEventListener('click', loadChatSessions);
+
+/* ══ ВІДГУКИ ══════════════════════════════════════════════════ */
+let allReviews = [];
+
+async function loadReviews() {
+  const wrap = document.getElementById('reviews-table-wrap');
+
+  const { data, error } = await db
+    .from('reviews')
+    .select('*, products(title)')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    wrap.innerHTML = `<div class="state-empty" style="color:#DC2626">Помилка: ${escHtml(error.message)}</div>`;
+    return;
+  }
+
+  allReviews = data || [];
+  document.getElementById('reviews-count').textContent = allReviews.length;
+
+  const badge = document.getElementById('reviews-badge');
+  if (badge) badge.textContent = '';
+
+  applyReviewFilters();
+}
+
+function applyReviewFilters() {
+  const q      = (document.getElementById('reviews-search')?.value || '').toLowerCase();
+  const rating = document.getElementById('reviews-rating-filter')?.value || '';
+
+  const filtered = allReviews.filter(r => {
+    const matchesQuery = !q ||
+      (r.products?.title || '').toLowerCase().includes(q) ||
+      (r.author_name    || '').toLowerCase().includes(q) ||
+      (r.comment        || '').toLowerCase().includes(q);
+    const matchesRating = !rating || String(r.rating) === rating;
+    return matchesQuery && matchesRating;
+  });
+
+  document.getElementById('reviews-count').textContent = filtered.length;
+  renderReviewsTable(filtered);
+}
+
+document.getElementById('reviews-search')?.addEventListener('input', applyReviewFilters);
+document.getElementById('reviews-rating-filter')?.addEventListener('change', applyReviewFilters);
+
+function renderReviewsTable(reviews) {
+  const wrap = document.getElementById('reviews-table-wrap');
+
+  if (!reviews.length) {
+    wrap.innerHTML = '<div class="state-empty"><p>Відгуків не знайдено</p></div>';
+    return;
+  }
+
+  const starsStr = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+
+  const rows = reviews.map(r => {
+    const date = new Date(r.created_at).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short', year: 'numeric' });
+    return `
+    <tr>
+      <td><span style="font-weight:500">${escHtml(r.products?.title || '— товар видалено —')}</span></td>
+      <td>${escHtml(r.author_name)}</td>
+      <td><span style="color:#F59E0B;letter-spacing:1px;">${starsStr(r.rating)}</span></td>
+      <td style="max-width:340px;white-space:normal;line-height:1.4;">${escHtml(r.comment)}</td>
+      <td style="white-space:nowrap;color:var(--text3)">${date}</td>
+      <td>
+        <button type="button" class="btn btn--danger btn--sm" data-action="delete-review" data-id="${r.id}">Вид.</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  wrap.innerHTML = `
+    <table class="data-table">
+      <thead><tr>
+        <th>Товар</th><th>Автор</th><th>Оцінка</th><th>Текст</th><th>Дата</th><th>Дії</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+document.getElementById('reviews-table-wrap')?.addEventListener('click', async e => {
+  const btn = e.target.closest('[data-action="delete-review"]');
+  if (!btn) return;
+
+  if (!confirm('Видалити цей відгук? Цю дію не можна скасувати.')) return;
+
+  const id = btn.dataset.id;
+  const { error } = await db.from('reviews').delete().eq('id', id);
+  if (error) { toast('Помилка: ' + error.message, 'error'); return; }
+
+  toast('Відгук видалено', 'success');
+  loadReviews();
+});
+
+/* ══ ІНГРЕДІЄНТИ ══════════════════════════════════════════════ */
+let allIngredients = [];
+
+async function loadIngredientsAdmin() {
+  const wrap = document.getElementById('ingredients-table-wrap');
+
+  const { data, error } = await db
+    .from('ingredients')
+    .select('*')
+    .order('sort_order', { ascending: true });
+
+  if (error) {
+    wrap.innerHTML = `<div class="state-empty" style="color:#DC2626">Помилка: ${escHtml(error.message)}</div>`;
+    return;
+  }
+
+  allIngredients = data || [];
+  document.getElementById('ingredients-count').textContent = allIngredients.length;
+  renderIngredientsTable(allIngredients);
+}
+
+function renderIngredientsTable(ingredients) {
+  const wrap = document.getElementById('ingredients-table-wrap');
+
+  if (!ingredients.length) {
+    wrap.innerHTML = '<div class="state-empty"><p>Інгредієнтів ще немає</p></div>';
+    return;
+  }
+
+  const rows = ingredients.map(i => `
+    <tr>
+      <td style="width:60px"><span style="font-family:var(--f-serif);font-style:italic;color:var(--blue);font-size:16px;">${escHtml(i.symbol)}</span></td>
+      <td><span style="font-weight:500">${escHtml(i.name)}</span></td>
+      <td style="max-width:420px;white-space:normal;line-height:1.4;color:var(--text2)">${escHtml(i.description)}</td>
+      <td style="width:60px">${i.sort_order ?? 0}</td>
+      <td>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn--ghost btn--sm" data-action="edit-ingredient" data-id="${i.id}">Ред.</button>
+          <button type="button" class="btn btn--danger btn--sm" data-action="delete-ingredient" data-id="${i.id}">Вид.</button>
+        </div>
+      </td>
+    </tr>`).join('');
+
+  wrap.innerHTML = `
+    <table class="data-table">
+      <thead><tr>
+        <th></th><th>Назва</th><th>Опис</th><th>Порядок</th><th>Дії</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+document.getElementById('ingredients-table-wrap')?.addEventListener('click', e => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  const ingredient = allIngredients.find(i => String(i.id) === String(id));
+  if (!ingredient) return;
+
+  if (btn.dataset.action === 'edit-ingredient')   openEditIngredient(ingredient);
+  if (btn.dataset.action === 'delete-ingredient') deleteIngredient(ingredient.id, ingredient.name);
+});
+
+const ingredientModal = document.getElementById('ingredient-modal');
+
+function openAddIngredient() {
+  document.getElementById('ingr-modal-title').textContent = 'Додати інгредієнт';
+  document.getElementById('ingr-id').value     = '';
+  document.getElementById('ingr-symbol').value = '';
+  document.getElementById('ingr-name').value   = '';
+  document.getElementById('ingr-desc').value   = '';
+  document.getElementById('ingr-order').value  = allIngredients.length;
+  ingredientModal.classList.add('open');
+}
+
+function openEditIngredient(i) {
+  document.getElementById('ingr-modal-title').textContent = 'Редагувати інгредієнт';
+  document.getElementById('ingr-id').value     = i.id;
+  document.getElementById('ingr-symbol').value = i.symbol || '';
+  document.getElementById('ingr-name').value   = i.name || '';
+  document.getElementById('ingr-desc').value   = i.description || '';
+  document.getElementById('ingr-order').value  = i.sort_order ?? 0;
+  ingredientModal.classList.add('open');
+}
+
+function closeIngredientModal() { ingredientModal.classList.remove('open'); }
+document.getElementById('ingr-modal-close').addEventListener('click', closeIngredientModal);
+document.getElementById('ingr-modal-cancel').addEventListener('click', closeIngredientModal);
+ingredientModal.addEventListener('click', e => { if (e.target === ingredientModal) closeIngredientModal(); });
+document.getElementById('add-ingredient-btn').addEventListener('click', openAddIngredient);
+
+document.getElementById('ingr-modal-save').addEventListener('click', async () => {
+  const symbol = document.getElementById('ingr-symbol').value.trim();
+  const name   = document.getElementById('ingr-name').value.trim();
+  const desc   = document.getElementById('ingr-desc').value.trim();
+
+  if (!symbol) { toast('Введіть позначення (напр. HA)', 'error'); return; }
+  if (!name)   { toast('Введіть назву інгредієнта', 'error'); return; }
+  if (!desc)   { toast('Додайте опис', 'error'); return; }
+
+  const payload = {
+    symbol,
+    name,
+    description: desc,
+    sort_order: parseInt(document.getElementById('ingr-order').value) || 0,
+  };
+
+  const id = document.getElementById('ingr-id').value;
+  const saveBtn = document.getElementById('ingr-modal-save');
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'Збереження…';
+
+  try {
+    if (id) {
+      const { error } = await db.from('ingredients').update(payload).eq('id', id);
+      if (error) throw error;
+      toast('Інгредієнт оновлено', 'success');
+    } else {
+      const { error } = await db.from('ingredients').insert([payload]);
+      if (error) throw error;
+      toast('Інгредієнт додано', 'success');
+    }
+    closeIngredientModal();
+    loadIngredientsAdmin();
+  } catch (err) {
+    toast('Помилка: ' + err.message, 'error');
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Зберегти';
+  }
+});
+
+async function deleteIngredient(id, name) {
+  if (!confirm(`Видалити інгредієнт «${name}»?`)) return;
+  const { error } = await db.from('ingredients').delete().eq('id', id);
+  if (error) { toast('Помилка: ' + error.message, 'error'); return; }
+  toast(`«${name}» видалено`, 'success');
+  loadIngredientsAdmin();
+}
+
+/* ══ ЗАПУСК ═══════════════════════════════════════════════════ */
+async function adminInit() {
+  await loadDashboard();
+  await loadCategories();
+}
+</script>
+</body>
+</html>

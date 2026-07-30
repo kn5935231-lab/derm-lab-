@@ -1,0 +1,19 @@
+<svg width="600" height="160" viewBox="0 0 600 160" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E8CC8C"/>
+      <stop offset="55%" stop-color="#C6A05C"/>
+      <stop offset="100%" stop-color="#8C6A2F"/>
+    </linearGradient>
+  </defs>
+
+  <!-- optional dark backdrop rect; remove/comment out if you want transparent background -->
+  <!-- <rect x="0" y="0" width="600" height="160" fill="#08080A"/> -->
+
+  <text x="300" y="100"
+        text-anchor="middle"
+        font-family="'DM Serif Display', Georgia, serif"
+        font-size="72"
+        letter-spacing="0.5"
+        fill="url(#goldGrad)">DermLab</text>
+</svg>

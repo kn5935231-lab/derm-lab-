@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Завантаження товару... — DermLab</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    body { background: var(--c-bg); }
+
+    .breadcrumb {
+      max-width: 1100px; margin: 0 auto; padding: 22px 24px 0;
+      font-size: 13px; color: var(--c-text-muted);
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .breadcrumb a { color: var(--c-text-muted); transition: color var(--t-fast) var(--ease); }
+    .breadcrumb a:hover { color: var(--c-blue); }
+    .breadcrumb span.sep { opacity: .5; }
+
+    .product-view {
+      max-width: 1100px; margin: 0 auto; padding: 24px 24px 72px;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 48px; align-items: start;
+      animation: fadeUp .5s var(--ease) both;
+    }
+    .product-view__gallery {
+      background: var(--c-surface); border-radius: var(--r-xl);
+      padding: 40px; text-align: center;
+      border: 1px solid var(--c-border); position: sticky; top: 90px;
+      box-shadow: var(--shadow-sm);
+    }
+    .product-view__img { max-width: 100%; max-height: 450px; object-fit: contain; }
+    .product-view__info { padding-top: 8px; }
+    .product-view__category {
+      font-size: 12px; text-transform: uppercase;
+      letter-spacing: .08em; color: var(--c-text-muted); margin-bottom: 12px;
+      font-weight: 500;
+    }
+    .product-view__brand {
+      font-size: 11px; font-weight: 700; letter-spacing: 1.2px;
+      text-transform: uppercase; color: var(--c-blue); margin-bottom: 10px;
+    }
+    .product-view__title {
+      font-family: var(--f-serif); font-weight: 400;
+      font-size: clamp(30px, 3.8vw, 42px); line-height: 1.18;
+      margin-bottom: 18px; color: var(--c-text-primary); letter-spacing: -.3px;
+    }
+    .product-view__price {
+      font-family: var(--f-sans);
+      font-size: 26px; font-weight: 600;
+      margin-bottom: 24px; color: var(--c-text-primary); letter-spacing: -.3px;
+    }
+    .product-view__price-old {
+      font-size: 16px; text-decoration: line-through;
+      color: var(--c-text-muted); margin-left: 8px; font-weight: 400;
+    }
+    .product-view__description {
+      font-size: 15px; line-height: 1.75; color: var(--c-text-secondary);
+      margin-bottom: 32px; border-top: 1px solid var(--c-border);
+      padding-top: 24px;
+    }
+    .product-view__actions {
+      display: flex; gap: 12px; flex-wrap: wrap;
+    }
+    .btn-buy-main {
+      flex: 1; min-width: 160px;
+      padding: 14px 28px; border-radius: var(--r-md);
+      background: linear-gradient(155deg, var(--c-gold-dark), var(--c-gold) 60%, var(--c-gold-deep));
+      color: var(--c-black);
+      font-family: inherit; font-size: 15px; font-weight: 600;
+      border: none; cursor: pointer;
+      transition: background var(--t-fast) var(--ease), transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-buy-main:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-gold);
+    }
+    .btn-buy-main.added { background: #0D9488; color: #fff; }
+
+    .btn-back {
+      padding: 14px 20px; border-radius: var(--r-md);
+      background: var(--c-surface); color: var(--c-text-secondary);
+      font-family: inherit; font-size: 14px; font-weight: 500;
+      border: 1px solid var(--c-border-med); text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+    }
+    .btn-back:hover { background: var(--c-bg); color: var(--c-text-primary); }
+
+    .loader-view {
+      text-align: center; padding: 120px 0;
+      font-size: 15px; color: var(--c-text-muted);
+    }
+
+    /* Toast */
+    .dl-toast {
+      position: fixed; bottom: 28px; right: 28px;
+      background: var(--c-surface-2); color: var(--c-text-primary);
+      border: 1px solid var(--c-border-med);
+      padding: 12px 20px; border-radius: var(--r-md);
+      font-family: var(--f-sans);
+      font-size: 13.5px; font-weight: 500;
+      box-shadow: var(--shadow-md);
+      z-index: 9999; opacity: 0;
+      transition: opacity .22s ease;
+      max-width: 320px; line-height: 1.4;
+    }
+
+    @media (max-width: 768px) {
+      .product-view { grid-template-columns: 1fr; padding: 16px 20px 56px; }
+      .product-view__gallery { position: static; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="topbar__inner">
+      <span>Безкоштовна доставка від 1 500 ₴</span>
+      <span class="topbar__sep">·</span>
+      <span>Рекомендовано дерматологами</span>
+      <span class="topbar__sep">·</span>
+      <span>Гіпоалергенні формули</span>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="header__inner">
+      <a href="index.html" class="logo" aria-label="DermLab — головна">
+        <span class="logo__mark logo__mark--img"><img src="logo.png" alt="DermLab" /></span>
+        <span class="logo__name">DermLab</span>
+      </a>
+      <div class="search">
+        <svg class="search__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input class="search__input" type="text" id="search-input" placeholder="Пошук засобів, брендів, категорій..." autocomplete="off" />
+      </div>
+      <nav class="header__actions">
+        <a href="cart.html" class="action-btn" id="cart-btn" aria-label="Кошик">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="action-btn__badge" id="cart-count">0</span>
+        </a>
+        <span id="header-auth-slot">
+          <a href="login.html" class="btn btn--ghost" id="auth-btn">Увійти</a>
+        </span>
+      </nav>
+    </div>
+    <nav class="cat-nav">
+      <div class="cat-nav__inner">
+        <a href="index.html" class="cat-nav__link">Всі засоби</a>
+        <a href="index.html?category=cleansing" class="cat-nav__link">Очищення шкіри</a>
+        <a href="index.html?category=moisturizing" class="cat-nav__link">Зволоження та бар'єр</a>
+        <a href="index.html?category=acne" class="cat-nav__link">Лікування акне</a>
+        <a href="index.html?category=suncare" class="cat-nav__link">Захист від сонця</a>
+      </div>
+    </nav>
+  </header>
+
+  <nav class="breadcrumb">
+    <a href="index.html">Каталог</a>
+    <span class="sep">/</span>
+    <span>Товар</span>
+  </nav>
+
+  <main id="product-container">
+    <div class="loader-view" id="product-loader">Завантаження інформації про товар…</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <a href="index.html" class="logo">
+          <span class="logo__mark logo__mark--img"><img src="logo.png" alt="DermLab" /></span>
+          <span class="logo__name">DermLab</span>
+        </a>
+        <p class="footer__desc">Науково обґрунтований<br />дерматологічний догляд</p>
+      </div>
+      <div class="footer__cols">
+        <div class="footer__col">
+          <p class="footer__col-title">Каталог</p>
+          <a href="index.html?category=cleansing">Очищення шкіри</a>
+          <a href="index.html?category=moisturizing">Зволоження та бар'єр</a>
+          <a href="index.html?category=acne">Лікування акне</a>
+          <a href="index.html?category=suncare">Захист від сонця</a>
+        </div>
+        <div class="footer__col">
+          <p class="footer__col-title">Покупцям</p>
+          <a href="#">Доставка та оплата</a>
+          <a href="#">Повернення товару</a>
+          <a href="#">Програма лояльності</a>
+          <a href="#">Контакти</a>
+        </div>
+        <div class="footer__col">
+          <p class="footer__col-title">Про DermLab</p>
+          <a href="#">Наша місія</a>
+          <a href="#">Склад інгредієнтів</a>
+          <a href="#">Клінічні дослідження</a>
+          <a href="#">Блог</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <p>© 2025 DermLab. Усі права захищено.</p>
+      <p>Косметичні засоби не є лікарськими препаратами</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script src="cart.js"></script>
+  <script src="avatar.js"></script>
+  <script src="product.js"></script>
+  <script src="chat-widget.js"></script>
+</body>
+</html>

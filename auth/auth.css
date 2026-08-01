@@ -1,0 +1,417 @@
+/* ════════════════════════════════════════════════════════════
+   auth.css  —  DermLab · Сторінки авторизації
+   ════════════════════════════════════════════════════════════ */
+
+/* ── Базова сторінка ─────────────────────────────────────── */
+.auth-page {
+  background: var(--c-bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Мінімальна шапка ────────────────────────────────────── */
+.auth-header {
+  padding: 20px 40px;
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-border);
+  flex-shrink: 0;
+}
+
+/* ── Основна зона ────────────────────────────────────────── */
+.auth-main {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+}
+
+/* ── Розділений лейаут ───────────────────────────────────── */
+.auth-split {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  width: 100%;
+  min-height: calc(100vh - 65px);
+}
+
+/* ══════════════════════════════════════════════════════════
+   ЛІВА ДЕКОРАТИВНА ПАНЕЛЬ
+══════════════════════════════════════════════════════════ */
+.auth-panel {
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(198,160,92,.12), transparent 55%),
+    var(--c-black);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.auth-panel__content {
+  position: relative;
+  z-index: 2;
+  padding: 56px 48px;
+}
+
+.auth-panel__eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--c-blue-mid);
+  margin-bottom: 20px;
+}
+
+.auth-panel__title {
+  font-family: var(--f-serif);
+  font-size: clamp(2.2rem, 3.4vw, 3.2rem);
+  font-weight: 400;
+  color: var(--c-white);
+  line-height: 1.18;
+  margin-bottom: 48px;
+  letter-spacing: -.3px;
+}
+.auth-panel__title em {
+  font-style: italic;
+  color: var(--c-blue-mid);
+}
+
+.auth-panel__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.auth-panel__list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: rgba(255,255,255,.65);
+  font-weight: 300;
+}
+.auth-panel__check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--c-gold-light);
+  border: 1px solid var(--c-blue-mid);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--c-blue-mid);
+  flex-shrink: 0;
+  font-style: normal;
+}
+
+/* Декоративні кола на лівій панелі */
+.auth-panel__deco {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.auth-deco-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.06);
+}
+.auth-deco-ring--1 {
+  width: 280px; height: 280px;
+  right: -80px; bottom: 40px;
+}
+.auth-deco-ring--2 {
+  width: 420px; height: 420px;
+  right: -150px; bottom: -60px;
+  border-color: rgba(255,255,255,.04);
+}
+.auth-deco-ring--3 {
+  width: 180px; height: 180px;
+  right: -20px; bottom: 120px;
+  background: var(--c-gold-light);
+  border: none;
+}
+
+/* ══════════════════════════════════════════════════════════
+   ПРАВА ПАНЕЛЬ — ФОРМА
+══════════════════════════════════════════════════════════ */
+.auth-form-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 40px;
+  background: var(--c-surface);
+}
+
+.auth-form-wrap {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* Заголовок форми */
+.auth-form__header {
+  margin-bottom: 32px;
+}
+.auth-form__title {
+  font-family: var(--f-serif);
+  font-size: 2rem;
+  font-weight: 400;
+  color: var(--c-text-primary);
+  margin-bottom: 8px;
+  letter-spacing: -.3px;
+}
+.auth-form__sub {
+  font-size: 14px;
+  color: var(--c-text-muted);
+}
+.auth-link {
+  color: var(--c-blue);
+  font-weight: 500;
+  transition: color 180ms ease;
+}
+.auth-link:hover { color: var(--c-blue-dark); text-decoration: underline; }
+
+/* ── Сповіщення ──────────────────────────────────────────── */
+.auth-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  font-size: 13.5px;
+  font-weight: 500;
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+.auth-alert[hidden] { display: none; }
+
+.auth-alert--success {
+  background: rgba(34,197,94,.10);
+  border: 1px solid rgba(34,197,94,.3);
+  color: #4ADE80;
+}
+.auth-alert--success svg { color: #4ADE80; flex-shrink: 0; margin-top: 1px; }
+
+.auth-alert--error {
+  background: rgba(239,68,68,.10);
+  border: 1px solid rgba(239,68,68,.3);
+  color: #F87171;
+}
+.auth-alert--error svg { color: #F87171; flex-shrink: 0; margin-top: 1px; }
+
+/* ── Форма ───────────────────────────────────────────────── */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-row--two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* Поле форми */
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--c-text-primary);
+  letter-spacing: .2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.form-label__hint {
+  font-weight: 400;
+  color: var(--c-text-muted);
+  font-size: 11.5px;
+}
+.form-label__link {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--c-blue);
+  transition: color 180ms ease;
+}
+.form-label__link:hover { color: var(--c-blue-dark); }
+
+.form-input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-bg);
+  font-family: var(--f-sans);
+  font-size: 14px;
+  color: var(--c-text-primary);
+  outline: none;
+  transition: border-color 180ms ease,
+              box-shadow   180ms ease,
+              background   180ms ease;
+}
+.form-input::placeholder { color: var(--c-text-muted); }
+.form-input:focus {
+  border-color: var(--c-gold);
+  box-shadow: 0 0 0 3px var(--c-gold-light);
+  background: var(--c-surface-2);
+}
+.form-input.is-error {
+  border-color: #DC2626;
+  box-shadow: 0 0 0 3px rgba(220,38,38,.08);
+}
+
+/* Обгортка для input + кнопка "показати пароль" */
+.input-wrap {
+  position: relative;
+}
+.input-wrap .form-input {
+  padding-right: 44px;
+}
+.input-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 4px;
+  color: var(--c-text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 180ms ease;
+  border-radius: var(--r-sm);
+}
+.input-toggle:hover { color: var(--c-blue); }
+
+/* Індикатор сили пароля */
+.password-strength {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  min-height: 16px;
+}
+.password-strength__bar {
+  flex: 1;
+  height: 3px;
+  background: var(--c-border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.password-strength__fill {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  width: 0%;
+  transition: width .3s ease, background .3s ease;
+}
+.password-strength__label {
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  min-width: 48px;
+  text-align: right;
+}
+
+/* Стани сили пароля */
+.pass-weak   .password-strength__fill { width: 33%; background: #DC2626; }
+.pass-medium .password-strength__fill { width: 66%; background: #F59E0B; }
+.pass-strong .password-strength__fill { width: 100%; background: #16A34A; }
+.pass-weak   .password-strength__label { color: #DC2626; }
+.pass-medium .password-strength__label { color: #F59E0B; }
+.pass-strong .password-strength__label { color: #16A34A; }
+
+/* Чекбокс */
+.form-field--checkbox { margin-top: -4px; }
+.checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+.checkbox-input { display: none; }
+.checkbox-custom {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--c-border-med);
+  border-radius: var(--r-sm);
+  background: var(--c-bg);
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 180ms ease,
+              background   180ms ease;
+}
+.checkbox-input:checked + .checkbox-custom {
+  background: var(--c-blue);
+  border-color: var(--c-blue);
+}
+.checkbox-input:checked + .checkbox-custom::after {
+  content: '';
+  display: block;
+  width: 4px;
+  height: 8px;
+  border: 2px solid white;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg) translateY(-1px);
+}
+.checkbox-text {
+  font-size: 13px;
+  color: var(--c-text-secondary);
+  line-height: 1.5;
+}
+
+/* Кнопка на повну ширину */
+.btn--full {
+  width: 100%;
+  justify-content: center;
+  padding: 13px 24px;
+  font-size: 14.5px;
+  margin-top: 4px;
+}
+
+/* Спіннер у кнопці */
+.btn-spinner { display: flex; align-items: center; }
+.btn-spinner[hidden] { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin .7s linear infinite; }
+
+/* Текст безпеки під формою */
+.auth-secure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 20px;
+  font-size: 12px;
+  color: var(--c-text-muted);
+}
+.auth-secure svg { flex-shrink: 0; }
+
+/* ══════════════════════════════════════════════════════════
+   АДАПТИВНІСТЬ
+══════════════════════════════════════════════════════════ */
+@media (max-width: 860px) {
+  .auth-split { grid-template-columns: 1fr; }
+  .auth-panel { display: none; }
+  .auth-form-side { padding: 40px 24px; background: var(--c-bg); }
+  .auth-form-wrap { max-width: 480px; margin: 0 auto; }
+}
+
+@media (max-width: 480px) {
+  .auth-header       { padding: 16px 20px; }
+  .auth-form-side    { padding: 32px 20px; align-items: flex-start; }
+  .form-row--two     { grid-template-columns: 1fr; }
+  .auth-form__title  { font-size: 1.7rem; }
+}

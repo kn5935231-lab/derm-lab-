@@ -1150,6 +1150,10 @@
               Завантажити фото
             </label>
             <input type="file" id="p-image-file" accept="image/*" style="display:none;" />
+            <button type="button" id="p-image-remove-btn" class="btn btn--ghost btn--sm" style="display:none;color:var(--red);width:fit-content;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              Видалити фото
+            </button>
             <span id="p-image-upload-status" style="font-size:11.5px;color:var(--text3);"></span>
           </div>
         </div>
@@ -1671,18 +1675,46 @@ document.getElementById('add-product-btn').addEventListener('click', openAddProd
 const PRODUCT_IMAGE_BUCKET = 'products';
 
 function showProductImagePreview(url) {
-  const img   = document.getElementById('p-image-preview-img');
-  const empty = document.getElementById('p-image-preview-empty');
+  const img       = document.getElementById('p-image-preview-img');
+  const empty     = document.getElementById('p-image-preview-empty');
+  const removeBtn = document.getElementById('p-image-remove-btn');
   if (url) {
     img.src = url;
     img.style.display = '';
     empty.style.display = 'none';
+    if (removeBtn) removeBtn.style.display = '';
   } else {
     img.removeAttribute('src');
     img.style.display = 'none';
     empty.style.display = '';
+    if (removeBtn) removeBtn.style.display = 'none';
   }
 }
+
+/* ── Видалення фото товару ─────────────────────────────────── */
+document.getElementById('p-image-remove-btn')?.addEventListener('click', async () => {
+  if (!confirm('Видалити фото товару?')) return;
+
+  const statusEl    = document.getElementById('p-image-upload-status');
+  const hiddenInput = document.getElementById('p-image');
+  const currentUrl  = hiddenInput.value;
+
+  // Якщо фото зберігалось у нашому Storage bucket "products" — видаляємо і файл звідти
+  if (currentUrl && currentUrl.includes(`/storage/v1/object/public/${PRODUCT_IMAGE_BUCKET}/`)) {
+    try {
+      const fileName = currentUrl.split(`/${PRODUCT_IMAGE_BUCKET}/`)[1].split('?')[0];
+      await db.storage.from(PRODUCT_IMAGE_BUCKET).remove([fileName]);
+    } catch (err) {
+      console.warn('[DermLab Admin] Не вдалося видалити файл зі Storage:', err.message);
+      // Продовжуємо в будь-якому разі — прибираємо посилання з форми
+    }
+  }
+
+  hiddenInput.value = '';
+  showProductImagePreview(null);
+  statusEl.textContent = 'Фото видалено';
+  setTimeout(() => { if (statusEl.textContent === 'Фото видалено') statusEl.textContent = ''; }, 2000);
+});
 
 document.getElementById('p-image-file')?.addEventListener('change', async (e) => {
   const file = e.target.files[0];

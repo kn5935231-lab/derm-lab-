@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вхід — DermLab</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #f7f8fa;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    .login-header {
+      background: #fff;
+      border-bottom: 1px solid #e4e7ed;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .logo__mark {
+      width: 28px; height: 28px; background: #1a56db; color: #fff;
+      font-size: 18px; font-weight: 300;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .logo__mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .logo__name { font-size: 17px; font-weight: 600; color: #111318; letter-spacing: -.3px; }
+
+    /* ── Card ── */
+    .login-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+    }
+
+    .login-card {
+      background: #fff;
+      border: 1px solid #e4e7ed;
+      border-radius: 16px;
+      padding: 40px 40px 36px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.07);
+    }
+
+    .login-card__eyebrow {
+      font-size: 12px; font-weight: 500;
+      letter-spacing: .08em; text-transform: uppercase;
+      color: #1a56db; margin-bottom: 10px;
+    }
+    .login-card__title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 28px; line-height: 1.2;
+      letter-spacing: -.4px; margin-bottom: 28px;
+      color: #111318;
+    }
+    .login-card__title em { font-style: italic; color: #1a56db; }
+
+    /* ── Tabs ── */
+    .auth-tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 2px solid #e4e7ed;
+      margin-bottom: 28px;
+    }
+    .auth-tab {
+      flex: 1; padding: 10px 0; text-align: center;
+      font-size: 14px; font-weight: 500;
+      color: #6b7280; border: none; background: none;
+      cursor: pointer; border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: color .18s, border-color .18s;
+      font-family: inherit;
+    }
+    .auth-tab.active { color: #1a56db; border-bottom-color: #1a56db; }
+
+    /* ── Form ── */
+    .field { margin-bottom: 16px; }
+    .field__label {
+      display: block; font-size: 13px; font-weight: 500;
+      color: #374151; margin-bottom: 6px;
+    }
+    .field__input {
+      width: 100%; padding: 10px 14px;
+      border: 1px solid #e4e7ed; border-radius: 8px;
+      font-family: inherit; font-size: 14px;
+      color: #111318; background: #f7f8fa;
+      outline: none;
+      transition: border-color .18s, box-shadow .18s, background .18s;
+    }
+    .field__input:focus {
+      border-color: #1a56db;
+      box-shadow: 0 0 0 3px rgba(26,86,219,.12);
+      background: #fff;
+    }
+
+    .btn-submit {
+      width: 100%; padding: 12px;
+      background: #1a56db; color: #fff;
+      border: none; border-radius: 9px;
+      font-family: inherit; font-size: 15px; font-weight: 500;
+      cursor: pointer; margin-top: 8px;
+      transition: background .18s, transform .18s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-submit:hover { background: #1648c2; transform: translateY(-1px); }
+    .btn-submit:disabled { background: #93aee8; cursor: not-allowed; transform: none; }
+
+    .auth-error {
+      display: none;
+      background: #fef2f2; border: 1px solid #fecaca;
+      color: #991b1b; border-radius: 8px;
+      padding: 10px 14px; font-size: 13.5px;
+      margin-bottom: 16px; line-height: 1.5;
+    }
+    .auth-success {
+      display: none;
+      background: #ecfdf5; border: 1px solid #6ee7b7;
+      color: #065f46; border-radius: 8px;
+      padding: 10px 14px; font-size: 13.5px;
+      margin-bottom: 16px; line-height: 1.5;
+    }
+
+    .login-card__footer {
+      margin-top: 20px; text-align: center;
+      font-size: 13px; color: #6b7280;
+    }
+    .login-card__footer a { color: #1a56db; text-decoration: none; font-weight: 500; }
+    .login-card__footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 480px) {
+      .login-card { padding: 28px 20px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="login-header">
+    <a href="index.html" class="logo">
+      <span class="logo__mark logo__mark--img"><img src="logo.png" alt="DermLab" /></span>
+      <span class="logo__name">DermLab</span>
+    </a>
+  </header>
+
+  <div class="login-wrap">
+    <div class="login-card">
+      <p class="login-card__eyebrow">Особистий кабінет</p>
+      <h1 class="login-card__title">Вхід до <em>DermLab</em></h1>
+
+      <!-- Tabs: вхід / реєстрація -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login">Увійти</button>
+        <button class="auth-tab" id="tab-register">Реєстрація</button>
+      </div>
+
+      <!-- Повідомлення -->
+      <div class="auth-error" id="auth-error"></div>
+      <div class="auth-success" id="auth-success"></div>
+
+      <!-- Форма входу -->
+      <div id="form-login">
+        <div class="field">
+          <label class="field__label" for="login-email">Email</label>
+          <input class="field__input" type="email" id="login-email" placeholder="your@email.com" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="login-password">Пароль</label>
+          <input class="field__input" type="password" id="login-password" placeholder="Введіть пароль" autocomplete="current-password" />
+        </div>
+        <button class="btn-submit" id="login-btn">
+          Увійти
+        </button>
+      </div>
+
+      <!-- Форма реєстрації -->
+      <div id="form-register" style="display:none">
+        <div class="field">
+          <label class="field__label" for="reg-email">Email</label>
+          <input class="field__input" type="email" id="reg-email" placeholder="your@email.com" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="reg-password">Пароль</label>
+          <input class="field__input" type="password" id="reg-password" placeholder="Мінімум 6 символів" autocomplete="new-password" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="reg-password2">Повторіть пароль</label>
+          <input class="field__input" type="password" id="reg-password2" placeholder="Повторіть пароль" autocomplete="new-password" />
+        </div>
+        <button class="btn-submit" id="register-btn">
+          Зареєструватися
+        </button>
+      </div>
+
+      <p class="login-card__footer">
+        <a href="index.html">← Повернутися до каталогу</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script src="chat-widget.js"></script>
+  <script>
+    /* ── Helpers ── */
+    function showError(msg) {
+      const el = document.getElementById('auth-error');
+      el.textContent = msg;
+      el.style.display = 'block';
+      document.getElementById('auth-success').style.display = 'none';
+    }
+    function showSuccess(msg) {
+      const el = document.getElementById('auth-success');
+      el.textContent = msg;
+      el.style.display = 'block';
+      document.getElementById('auth-error').style.display = 'none';
+    }
+    function clearMessages() {
+      document.getElementById('auth-error').style.display = 'none';
+      document.getElementById('auth-success').style.display = 'none';
+    }
+    function setLoading(btn, loading) {
+      btn.disabled = loading;
+      btn.textContent = loading ? 'Зачекайте…' : btn.dataset.label;
+    }
+
+    /* ── Tabs ── */
+    document.getElementById('tab-login').addEventListener('click', () => {
+      document.getElementById('tab-login').classList.add('active');
+      document.getElementById('tab-register').classList.remove('active');
+      document.getElementById('form-login').style.display = '';
+      document.getElementById('form-register').style.display = 'none';
+      clearMessages();
+    });
+    document.getElementById('tab-register').addEventListener('click', () => {
+      document.getElementById('tab-register').classList.add('active');
+      document.getElementById('tab-login').classList.remove('active');
+      document.getElementById('form-register').style.display = '';
+      document.getElementById('form-login').style.display = 'none';
+      clearMessages();
+    });
+
+    /* ── Збереження підписів кнопок ── */
+    document.getElementById('login-btn').dataset.label    = 'Увійти';
+    document.getElementById('register-btn').dataset.label = 'Зареєструватися';
+
+    /* ── Логін ── */
+    document.getElementById('login-btn').addEventListener('click', async () => {
+      clearMessages();
+      const email    = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const btn      = document.getElementById('login-btn');
+
+      if (!email || !password) { showError('Заповніть email та пароль.'); return; }
+
+      setLoading(btn, true);
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      setLoading(btn, false);
+
+      if (error) {
+        showError('Невірний email або пароль.');
+        return;
+      }
+      window.location.href = 'profile.html';
+    });
+
+    /* ── Реєстрація ── */
+    document.getElementById('register-btn').addEventListener('click', async () => {
+      clearMessages();
+      const email  = document.getElementById('reg-email').value.trim();
+      const pass1  = document.getElementById('reg-password').value;
+      const pass2  = document.getElementById('reg-password2').value;
+      const btn    = document.getElementById('register-btn');
+
+      if (!email || !pass1 || !pass2) { showError('Заповніть усі поля.'); return; }
+      if (pass1.length < 6) { showError('Пароль має бути мінімум 6 символів.'); return; }
+      if (pass1 !== pass2)  { showError('Паролі не співпадають.'); return; }
+
+      setLoading(btn, true);
+      const { error } = await db.auth.signUp({ email, password: pass1 });
+      setLoading(btn, false);
+
+      if (error) {
+        showError(error.message || 'Помилка реєстрації. Спробуйте ще раз.');
+        return;
+      }
+      showSuccess('Реєстрацію успішно завершено! Перевірте пошту для підтвердження.');
+    });
+
+    /* ── Enter для форм ── */
+    document.getElementById('login-password').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('login-btn').click();
+    });
+    document.getElementById('reg-password2').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('register-btn').click();
+    });
+
+    /* ── Перевірка сесії при завантаженні ──
+       Якщо вже авторизований — одразу в профіль, не показуємо форму */
+    async function checkSession() {
+      const { data: { session } } = await db.auth.getSession();
+      if (session) {
+        window.location.href = 'profile.html';
+      }
+    }
+    checkSession();
+  </script>
+</body>
+</html>
